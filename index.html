@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7c9fe0">
+<title>التقويم الهجري والميلادي</title>
+<meta name="claude:search" content="Interactive Hijri and Gregorian calendar based on the official Umm al-Qura calculation. Years scroll continuously, each with weekends, Saudi holidays, school breaks, Eid holidays, salary days and seasons colored, plus a swipeable month view on phones and an upcoming-events list. Settings change language, numerals, month names, week start and month adjustments. Also known as a Saudi calendar, Hijri calendar or year planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Noto+Naskh+Arabic:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f8; --paper:#ffffff; --ink:#111; --muted:#5b6474; --line:#1b1b1b; --grid:#9aa3ad; --soft:#e5e9f0; --cellbg:#f4f6fa;
+  --hdr1:#7c9fe0; --hdr2:#a9c1ec; --hdr3:#e9eff9;
+  --red:#e30000; --blue:#0018e8;
+  --weekend:#ffff99; --school:#fcd9bf; --eid:#dbe7f3; --salary:#808080; --national:#0f8b8d; --founding:#8b2e2e; --flag:#3a9b3a;
+  --summer:#ff0000; --autumn:#f5c400; --winter:#0010e0; --spring:#0a8a0a;
+  --today:#ff3b30; --accent:#2f5fc4; --accent-ink:#fff;
+  --shadow:0 10px 40px rgba(20,30,60,.18);
+  --font:'Tajawal','Segoe UI',Tahoma,Arial,sans-serif;
+  --numfont:'Noto Naskh Arabic','Tajawal',serif;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg:#0e1320; --paper:#161c2b; --ink:#e9edf5; --muted:#9aa6bb; --line:#56607a; --grid:#3a4358; --soft:#222a3d; --cellbg:#1d2436;
+  --hdr1:#24407a; --hdr2:#2d4a85; --hdr3:#1a2540;
+  --red:#ff6b6b; --blue:#8fb0ff;
+  --weekend:#4a4a1c; --school:#5a3b26; --eid:#25384f; --salary:#6b6b6b;
+  --winter:#4a6cff; --spring:#2fbf4f;
+  --accent:#6d93ff; --accent-ink:#0b1020;
+  --shadow:0 10px 40px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-text-size-adjust:100%}
+button{font-family:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+/* secondary-month colours: parity 0 = blue, 1 = red */
+.p0{color:var(--blue)} .p1{color:var(--red)}
+
+/* ================= DESKTOP ================= */
+#desk{display:none;padding:12px 14px 8px}
+.sheetpaper{background:var(--paper);border:2px solid var(--line);max-width:1900px;margin:0 auto}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 22px;min-height:84px;
+  background:linear-gradient(to left,var(--hdr1),var(--hdr2) 45%,var(--hdr3));border-bottom:2px solid var(--line)}
+[dir="ltr"] .dhead{background:linear-gradient(to right,var(--hdr1),var(--hdr2) 45%,var(--hdr3))}
+.titlebox{display:flex;align-items:center;gap:10px;flex:none}
+.ttl{all:unset;cursor:pointer;display:flex;align-items:flex-end;gap:14px;line-height:1;border-radius:8px;padding:2px 6px}
+.ttl:focus-visible{outline:3px solid #fff}
+.ttl .main{font-size:clamp(28px,2.6vw,46px);font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25);letter-spacing:.5px}
+.ttl .sub{font-size:clamp(18px,1.5vw,28px);font-weight:800;color:#e30000;font-family:Arial,var(--font);margin-bottom:-8px}
+html[data-theme="dark"] .ttl .sub{color:#ff6b6b}
+.navbtn{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.35);cursor:pointer;font-size:16px;display:grid;place-items:center}
+.navbtn:hover{background:rgba(255,255,255,.65)}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;flex:1 1 auto;min-width:0}
+.ttl .main{white-space:nowrap}
+.tbtn{height:36px;padding:0 12px;border-radius:18px;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.75);cursor:pointer;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+html[data-theme="dark"] .tbtn,html[data-theme="dark"] .navbtn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+.tbtn:hover{background:#fff} html[data-theme="dark"] .tbtn:hover{background:rgba(255,255,255,.18)}
+.seg{display:inline-flex;border-radius:18px;overflow:hidden;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.6)}
+html[data-theme="dark"] .seg{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2)}
+.seg button{border:0;background:transparent;padding:0 14px;height:34px;cursor:pointer;font-weight:700;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.ygrid{display:grid;grid-template-columns:minmax(42px,3%) minmax(128px,9%) repeat(var(--cols),minmax(0,1fr));position:relative}
+.stickytop{position:sticky;top:0;z-index:6;background:var(--paper)}
+.corner.yc{border-inline-end:2px solid var(--line)}
+.yblock{border-top:3px solid var(--line)} .yblock:first-child{border-top:0}
+.ycol{grid-column:1;border-inline-end:2px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:stretch;justify-content:center;background:linear-gradient(to bottom,var(--hdr3),var(--paper))}
+.ybtn{all:unset;cursor:pointer;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;gap:16px;padding:12px 0;position:sticky;top:180px;max-height:calc(100vh - 220px)}
+.ybtn b{font-size:clamp(20px,1.7vw,32px);font-weight:800;font-family:var(--numfont);color:var(--ink);white-space:nowrap}
+.ybtn small{font-size:clamp(11px,.85vw,15px);font-weight:800;color:var(--red);font-family:Arial,var(--font);white-space:nowrap}
+.ybtn:focus-visible{outline:3px solid var(--accent)}
+.tbtn.icon{width:36px;padding:0;justify-content:center}
+.wdh{border-inline-start:1px solid var(--grid);border-bottom:2px solid var(--line);height:clamp(58px,4.6vw,80px);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.wdh span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:clamp(9px,.72vw,13px);font-weight:500;white-space:nowrap}
+[dir="ltr"] .wdh span{font-size:clamp(8px,.6vw,11px)}
+.wdh.we{background:var(--weekend);color:var(--red)}
+.corner{border-bottom:2px solid var(--line)}
+.mlabel{grid-column:2;border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;padding:2px 8px;gap:5px;min-width:0}
+.mname{font-size:clamp(13px,1.08vw,20px);font-weight:800;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mspans{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1px 4px;font-size:clamp(7.5px,.56vw,10.5px);font-weight:700;white-space:nowrap}
+.mspans span{overflow:hidden;unicode-bidi:isolate}
+.rowsep{grid-column:2 / -1;border-bottom:1px solid var(--line);pointer-events:none;position:relative;z-index:4}
+.rowsep.cur{box-shadow:inset 0 0 0 3px var(--accent);border-radius:3px}
+.rowsep.sel{background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 0 0 0 2px var(--accent)}
+.rowsep.cur.sel{box-shadow:inset 0 0 0 3px var(--accent)}
+.mlabel{cursor:pointer;user-select:none}
+.mlabel.cur .mname::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-inline-start:6px;vertical-align:middle}
+.ycol.cur{background:linear-gradient(to bottom,color-mix(in srgb,var(--accent) 30%,var(--hdr3)),var(--paper));box-shadow:inset 0 0 0 3px var(--accent)}
+.ycol.cur .ybtn b{color:var(--accent)}
+.tchk{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.75);font-size:14px;font-weight:700;cursor:pointer;user-select:none}
+html[data-theme="dark"] .tchk{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+.tchk input{width:17px;height:17px;accent-color:var(--accent);margin:0}
+.tbtn .bdg{min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-size:11px;display:inline-grid;place-items:center;padding:0 5px}
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spinb{to{--ang:360deg}}
+.cell.today::after,.md.today::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:3px;pointer-events:none;z-index:3;
+  background:conic-gradient(from var(--ang),var(--today),#ffb300,var(--accent),#ffb300,var(--today));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:spinb 2.4s linear infinite}
+.cell .rm{position:absolute;bottom:6px;inset-inline-start:2px;width:10px;height:10px;color:#e07b00;z-index:1}
+.cell .rm,.md .rmi{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.lgcredit{color:var(--muted);font-size:.95em;margin-inline-start:auto}
+.cell{all:unset;box-sizing:border-box;display:grid;grid-template-rows:1.55fr 1fr .82fr 4px;min-width:0;border-inline-start:1px solid var(--grid);cursor:pointer;position:relative;
+  height:clamp(44px,min(3.9vw,calc((100vh - 236px) / 12)),64px);border-bottom:1px solid var(--line)}
+.cell>div{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;border-bottom:1px solid var(--grid)}
+.cell .pr{font-size:clamp(13px,1.15vw,22px);font-weight:700;line-height:1}
+.cell .pr.arab{font-family:var(--numfont);font-size:clamp(14px,1.25vw,24px)}
+.cell .sc{font-size:clamp(8px,.66vw,12px);font-weight:800;font-family:Arial,var(--font)}
+.cell .sc.arab{font-family:var(--numfont);font-size:clamp(9px,.75vw,13px)}
+.cell .nt{font-size:8px;line-height:1;color:var(--muted);white-space:nowrap;text-overflow:ellipsis;padding:0 1px;border-bottom:0;justify-content:flex-start}
+.cell .sb{border:0;background:transparent}
+.cell:hover{filter:brightness(.94)} html[data-theme="dark"] .cell:hover{filter:brightness(1.25)}
+.cell:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;z-index:3}
+.cell.today{z-index:5}
+.cell .ev{position:absolute;top:2px;inset-inline-start:2px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.cell .nd{position:absolute;top:2px;inset-inline-end:2px;width:5px;height:5px;border-radius:50%;background:#e07b00}
+.b-weekend{background:var(--weekend)!important} .b-school{background:var(--school)!important} .b-eid{background:var(--eid)!important}
+.b-salary{background:var(--salary)!important;color:#fff!important} .b-national{background:var(--national)!important;color:#fff!important}
+.b-founding{background:var(--founding)!important;color:#fff!important} .b-flag{background:var(--flag)!important;color:#fff!important}
+.b-salary *,.b-national *,.b-founding *,.b-flag *{color:#fff!important}
+.s-summer{background:var(--summer)!important} .s-autumn{background:var(--autumn)!important} .s-winter{background:var(--winter)!important} .s-spring{background:var(--spring)!important}
+.legend{position:sticky;bottom:0;z-index:5;background:var(--paper);display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;padding:10px 14px;border-top:2px solid var(--line);font-size:clamp(10px,.7vw,13px)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{display:inline-block;width:34px;height:14px;border:1px solid #444}
+.dfoot{display:flex;justify-content:space-between;align-items:center;max-width:1900px;margin:6px auto 0;font-size:12px;color:var(--muted);padding:0 4px}
+
+/* ================= MOBILE ================= */
+#mob{display:block;min-height:100vh}
+.mhead{position:sticky;top:0;z-index:20;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 12px) 10px calc(env(safe-area-inset-left) + 12px);
+  background:linear-gradient(135deg,var(--hdr1),var(--hdr2));color:#fff;box-shadow:0 2px 14px rgba(0,0,0,.15)}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mttl{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;flex:1;min-width:0;padding:2px 0}
+.mttl b{font-size:22px;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.25);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mttl small{font-size:13px;font-weight:800;color:#d40000;background:#fff;border-radius:8px;padding:1px 8px;margin-top:3px;font-family:Arial,var(--font)}
+.mic{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;display:grid;place-items:center;cursor:pointer;font-size:18px;flex:none}
+.mic:active{background:rgba(255,255,255,.4)}
+.mrow2{display:flex;gap:8px;align-items:center;margin-top:8px}
+.mseg{flex:1;display:flex;background:rgba(255,255,255,.2);border-radius:12px;padding:3px}
+.mseg button{flex:1;border:0;background:transparent;color:#fff;font-weight:800;font-size:15px;height:38px;border-radius:9px;cursor:pointer}
+.mseg button[aria-pressed="true"]{background:#fff;color:#2a4f9c}
+html[data-theme="dark"] .mseg button[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+.mtoday{border:0;height:44px;border-radius:12px;padding:0 14px;background:#fff;color:#2a4f9c;font-weight:800;font-size:15px;cursor:pointer}
+html[data-theme="dark"] .mtoday{background:var(--paper);color:var(--ink)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--soft);background:var(--paper);border-radius:20px;padding:0 14px;height:38px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip[aria-current="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.track{display:flex;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:8px 0 16px;overscroll-behavior-x:contain}
+.track::-webkit-scrollbar{display:none}
+.mcard{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:0 calc(env(safe-area-inset-left) + 12px) 0 calc(env(safe-area-inset-right) + 12px)}
+.mcin{background:var(--paper);border-radius:20px;box-shadow:0 4px 20px rgba(20,30,60,.08);overflow:hidden}
+.mch{padding:14px 16px 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;border-bottom:1px solid var(--soft)}
+.mch h2{margin:0;font-size:24px;font-weight:800}
+.mch h2 small{font-size:14px;color:var(--muted);font-weight:700;margin-inline-start:6px}
+.mch .spn{font-size:12px;font-weight:800;text-align:end;line-height:1.5}
+.mwd{display:grid;grid-template-columns:repeat(7,1fr);padding:8px 6px 2px}
+.mwd span{text-align:center;font-size:12px;font-weight:700;color:var(--muted)}
+.mwd span.we{color:var(--red)}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:4px 6px 8px}
+.md{all:unset;box-sizing:border-box;aspect-ratio:1/1.08;min-height:46px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;cursor:pointer;background:var(--cellbg)}
+.md .a{font-size:20px;font-weight:800;line-height:1.05}
+.md .a.arab{font-family:var(--numfont);font-size:21px}
+.md .b{font-size:11px;font-weight:800;font-family:Arial,var(--font);line-height:1}
+.md .b.arab{font-family:var(--numfont);font-size:12px}
+.md.today{box-shadow:none}
+.mcard.curm .mcin{box-shadow:0 0 0 3px var(--accent),0 4px 20px rgba(20,30,60,.08)}
+.mch .curb{font-size:11px;font-weight:800;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:2px 8px;margin-inline-start:6px;vertical-align:middle}
+.chip.curm{font-weight:800;box-shadow:inset 0 -3px 0 var(--accent)}
+.mchk{display:inline-flex;align-items:center;gap:4px;height:44px;padding:0 10px;border-radius:12px;background:rgba(255,255,255,.22);color:#fff;font-weight:800;font-size:13px;flex:none}
+.mchk input{width:18px;height:18px;accent-color:#fff;margin:0}
+.md .rmi{position:absolute;top:4px;inset-inline-start:5px;width:11px;height:11px;color:#e07b00}
+.md .dots{position:absolute;bottom:3px;display:flex;gap:2px}
+.md .dots i{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.md .dots i.n{background:#e07b00}
+.md .sbar{position:absolute;top:4px;inset-inline-end:5px;width:7px;height:7px;border-radius:50%}
+.md:active{transform:scale(.96)}
+.md:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.mev{list-style:none;margin:0;padding:6px 14px 14px;border-top:1px solid var(--soft);font-size:14px}
+.mev li{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--soft)}
+.mev li:last-child{border-bottom:0}
+.mev .dt{min-width:84px;font-weight:800;color:var(--accent);font-size:13px}
+.mlegend{display:flex;flex-wrap:wrap;gap:8px 14px;padding:4px 18px 10px;font-size:12px;color:var(--muted)}
+.mlegend span{display:inline-flex;align-items:center;gap:5px}
+.mlegend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.mev li.nt span:last-child{color:#c06800;font-weight:700}
+.upc .upf{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px;border-bottom:1px solid var(--soft)}
+.upf button{border:1px solid var(--soft);background:var(--bg);border-radius:16px;height:34px;padding:0 12px;font-weight:700;font-size:13px;cursor:pointer}
+.upf button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.upl{list-style:none;margin:0;padding:0}
+.upl li.empty{color:var(--muted);padding:24px 4px;text-align:center}
+.upi{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid var(--soft);cursor:pointer;border-radius:10px}
+.upi:hover{background:var(--bg)} .upi:focus-visible{outline:3px solid var(--accent)}
+.upi.on{background:color-mix(in srgb,var(--eid) 55%,transparent)}
+.upi>i{flex:none;width:12px;height:12px;border-radius:4px;border:1px solid rgba(0,0,0,.15)}
+.upi .tx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.upi b{font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis}
+.upi .sb2{font-size:12px;font-weight:700;color:var(--accent)}
+.upi .dl{font-size:12px;color:var(--muted)} .upi .dl span{opacity:.8}
+.upi .cd{flex:none;font-size:12px;font-weight:800;background:var(--soft);border-radius:12px;padding:4px 9px;white-space:nowrap}
+.upi .cd.soon{background:var(--accent);color:var(--accent-ink)}
+.uphint{font-size:12px;color:var(--muted);margin:12px 4px}
+.mfoot{text-align:center;font-size:12px;color:var(--muted);padding:6px 12px calc(env(safe-area-inset-bottom) + 16px)}
+
+/* ================= OVERLAYS ================= */
+.scrim{position:fixed;inset:0;background:rgba(10,15,30,.4);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.pop{position:fixed;z-index:60;background:var(--paper);color:var(--ink);border-radius:16px;box-shadow:var(--shadow);width:360px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;padding:16px;display:none;border:1px solid var(--soft)}
+.acts{display:flex;gap:8px;margin:12px 0 4px}
+.acts .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.acts .btn[aria-expanded="true"]{outline:2px solid var(--accent);outline-offset:1px}
+.boxed{background:var(--bg);border-radius:12px;padding:10px;margin-top:8px}
+.notev{background:color-mix(in srgb,#e07b00 12%,var(--paper));border-radius:10px;padding:8px 10px;font-weight:700;font-size:14px;margin-top:8px;white-space:pre-wrap}
+.rml{list-style:none;margin:8px 0 0;padding:0}
+.rml li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:color-mix(in srgb,#e07b00 12%,var(--paper));margin-bottom:5px;font-size:13px;font-weight:700}
+.rml li span{flex:1}
+.rml button{border:0;background:transparent;color:#d33;font-size:16px;cursor:pointer;width:32px;height:32px}
+.bchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.bchips button{border:1px solid var(--soft);background:var(--paper);border-radius:14px;height:34px;padding:0 10px;font-weight:700;font-size:13px;cursor:pointer}
+.bchips button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.frow{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px;font-weight:700}
+.frow input{height:38px;border-radius:10px;border:1px solid var(--grid);background:var(--paper);color:var(--ink);padding:0 8px;font:inherit;font-size:16px;min-width:0}
+.frow input[type=number]{width:70px}
+.frow input[type=text]{flex:1}
+.muted{color:var(--muted);font-size:12px;margin:6px 0 0}
+.toasts{position:fixed;bottom:16px;inset-inline-end:16px;z-index:90;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100vw - 32px))}
+.toast{background:var(--paper);color:var(--ink);border:2px solid #e07b00;border-radius:14px;box-shadow:var(--shadow);padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.toast b{display:block;font-size:15px} .toast small{color:var(--muted)}
+.toast button{margin-inline-start:auto;border:0;background:var(--soft);border-radius:10px;height:32px;padding:0 10px;font-weight:800;cursor:pointer;flex:none}
+.modal{position:fixed;inset:0;z-index:95;display:none;place-items:center;background:rgba(10,15,30,.45);padding:16px}
+.modal.on{display:grid}
+.modal .box{background:var(--paper);color:var(--ink);border-radius:20px;box-shadow:var(--shadow);max-width:440px;width:100%;padding:22px;max-height:calc(100vh - 32px);overflow:auto}
+.modal h2{margin:0 0 6px;font-size:22px;font-weight:800;display:flex;align-items:center;gap:10px}
+.modal h2 img{width:44px;height:44px;border-radius:10px}
+.modal p{margin:6px 0;color:var(--muted);font-size:14px}
+.modal ol{margin:10px 0;padding-inline-start:22px;font-size:15px;line-height:1.9}
+.modal .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.modal .row .btn{flex:1}
+.agm{font-size:15px;font-weight:800;margin:14px 2px 4px;padding-bottom:4px;border-bottom:2px solid var(--accent)}
+.pop.on{display:block}
+.pop h3{margin:0 0 2px;font-size:20px;font-weight:800;padding-inline-end:40px}
+.pop .g2{color:var(--muted);font-weight:700;font-size:14px;margin-bottom:8px}
+.pop .close{position:absolute;top:10px;inset-inline-end:10px;width:36px;height:36px;border-radius:50%;border:0;background:var(--soft);cursor:pointer;font-size:18px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tag{font-size:12px;font-weight:800;padding:4px 10px;border-radius:12px;background:var(--soft)}
+.evl{margin:6px 0;padding:0;list-style:none}
+.evl li{padding:6px 10px;border-radius:10px;background:var(--soft);margin-bottom:5px;font-weight:700;font-size:14px}
+.pop textarea{width:100%;min-height:70px;border-radius:10px;border:1px solid var(--grid);background:var(--bg);color:var(--ink);padding:8px;font:inherit;font-size:16px;resize:vertical}
+.pop label.lb{font-weight:800;font-size:13px;display:block;margin:8px 0 4px}
+.prow{display:flex;gap:8px;margin-top:10px}
+.btn{height:42px;border-radius:12px;border:0;padding:0 16px;font-weight:800;font-size:14px;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.danger{background:transparent;color:#d33;border:1px solid #d33}
+.grab{display:none;width:44px;height:5px;border-radius:3px;background:var(--grid);margin:-6px auto 10px}
+
+.drawer{position:fixed;top:0;bottom:0;inset-inline-start:0;width:420px;max-width:100vw;z-index:70;background:var(--paper);color:var(--ink);box-shadow:var(--shadow);
+  transform:translateX(105%);transition:transform .25s ease;display:flex;flex-direction:column;visibility:hidden}
+[dir="ltr"] .drawer{transform:translateX(-105%)}
+.drawer.on{transform:none!important;visibility:visible}
+.dwh{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;border-bottom:1px solid var(--soft)}
+.dwh h2{margin:0;font-size:20px}
+.dwh .close{width:40px;height:40px;border-radius:50%;border:0;background:var(--soft);cursor:pointer;font-size:18px}
+.dwb{overflow-y:auto;padding:8px 16px calc(env(safe-area-inset-bottom) + 24px);flex:1}
+.sec{padding:12px 0;border-bottom:1px solid var(--soft)}
+.sec h3{margin:0 0 8px;font-size:15px;font-weight:800;display:flex;align-items:baseline;gap:6px}
+.sec h3 small,.fld small{color:var(--muted);font-weight:500;font-size:11px;font-family:Arial,sans-serif}
+.fld{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px;font-weight:600}
+.fld select,.fld input[type=text],.fld input[type=number]{height:38px;border-radius:10px;border:1px solid var(--grid);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;padding:0 8px;min-width:0}
+.fld input[type=text]{flex:1}
+.fld input[type=number]{width:80px;text-align:center}
+.sseg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:3px}
+.sseg button{flex:1;border:0;background:transparent;padding:0 10px;height:36px;border-radius:9px;font-weight:800;cursor:pointer;font-size:13px;white-space:nowrap}
+.sseg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.langseg button{height:46px;font-size:16px}
+.sw{position:relative;width:46px;height:28px;flex:none}
+.sw input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:14px;background:var(--grid);transition:.2s}
+.sw i::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+i{background:var(--accent)}
+.sw input:checked+i::after{inset-inline-start:21px}
+.sw input:focus-visible+i{outline:3px solid var(--accent);outline-offset:2px}
+.sq{display:inline-block;width:14px;height:14px;border-radius:4px;margin-inline-end:8px;vertical-align:-2px;border:1px solid rgba(0,0,0,.2)}
+.adj{display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center}
+.adj .nm{font-size:13px;font-weight:700}
+.adj .nm small{display:block;color:var(--muted);font-weight:500;font-size:11px}
+.adj .nm small.chg{color:var(--accent);font-weight:700}
+.stp{display:flex;align-items:center;gap:4px}
+.stp button{width:34px;height:34px;border-radius:9px;border:1px solid var(--grid);background:var(--bg);cursor:pointer;font-size:16px;font-weight:800}
+.stp button:disabled{opacity:.35;cursor:default}
+.stp output{min-width:30px;text-align:center;font-weight:800}
+.stp output.nz{color:var(--accent)}
+.adjh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.card{border:1px solid var(--soft);border-radius:14px;padding:12px;margin:8px 0;background:var(--bg)}
+.card h4{margin:0 0 6px;font-size:15px}
+.card p{margin:3px 0;font-size:13px;line-height:1.6}
+.card a{color:var(--accent);font-weight:700;word-break:break-all;unicode-bidi:isolate}
+.card ul{margin:4px 0;padding-inline-start:18px;font-size:12px;max-height:160px;overflow:auto}
+.warn{background:#fff3cd;color:#7a5600;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700;margin:6px 0}
+.lnk{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:#0a66c2;color:#fff!important;padding:8px 14px;border-radius:10px;font-weight:800;margin-top:6px;word-break:normal!important}
+.lnk svg{width:18px;height:18px;fill:#fff}
+.err{max-width:700px;margin:40px auto;padding:20px;background:#fee;color:#900;border-radius:12px}
+
+.mlabel.sel{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.mlabel:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.ycol .ybtn{cursor:pointer}
+.mrow .mic.ag{position:relative}
+.agtop{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:0 16px 10px}
+.agtop .note{font-size:12px;color:var(--muted);flex-basis:100%}
+.agfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.upi .cd:empty{display:none}
+.modal .plat{font-weight:800;color:var(--ink);margin-top:12px}
+.modal .tip{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px}
+.hide{display:none!important}
+@media (min-width:1000px){ #desk{display:block} #mob{display:none} }
+@media (max-width:999px){
+  .drawer{width:100vw;top:auto;height:92vh;border-radius:20px 20px 0 0;transform:translateY(105%)!important}
+  .drawer.on{transform:none!important}
+  .pop{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%;max-width:none;border-radius:20px 20px 0 0;
+    padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:85vh;overflow-y:auto}
+  .grab{display:block}
+}
+@media print{
+  @page{size:A4 landscape;margin:5mm}
+  .yblock:not(.cur){display:none!important} .stickytop,.legend,.ybtn{position:static!important} .yblock{border-top:0!important}
+  html,body{background:#fff!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #desk{display:block!important;padding:0} #mob,.tools,.navbtn,.dfoot .noprint,.drawer,.pop,.scrim,.cell .nd,.cell .ev{display:none!important}
+  .sheetpaper{border-width:1.5px;max-width:none;width:287mm}
+  .dhead{min-height:15mm;padding:2mm 6mm}
+  .ttl .main{font-size:22pt} .ttl .sub{font-size:14pt}
+  .ygrid{grid-template-columns:29mm repeat(var(--cols),minmax(0,1fr))}
+  .wdh{height:10mm} .wdh span{font-size:6.5pt}
+  .cell{height:12.4mm}
+  .cell.today::after{animation:none} .rowsep,.mlabel{background:none!important;box-shadow:none!important} .ycol.cur{box-shadow:none!important} .toasts,.modal,.lgcredit,.tchk,.cell .rm{display:none!important}
+  .cell .pr{font-size:10.5pt} .cell .pr.arab{font-size:11pt}
+  .cell .sc{font-size:6pt} .cell .sc.arab{font-size:6.5pt}
+  .cell .nt{font-size:4.5pt}
+  .mname{font-size:9.5pt} .mspans{font-size:5.2pt}
+  .legend{padding:1.5mm;font-size:6pt;gap:1mm 3.5mm} .legend i{width:8mm;height:3mm}
+  .dfoot{margin:1mm 0 0;font-size:6pt}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important} .cell.today::after,.md.today::after{animation-duration:9s}}
+</style>
+</head>
+<body>
+<div id="desk"></div>
+<div id="mob"></div>
+<div class="scrim" id="scrim"></div>
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="popTitle"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="setTitle"></aside>
+<aside class="drawer upc" id="upc" role="dialog" aria-modal="true" aria-labelledby="upTitle"></aside>
+
+<script>
+/*!
+ * CalEngine — Hijri (Umm al-Qura) / Gregorian calendar engine.
+ * Pure logic, no DOM, no dependencies. ES2019.
+ * Browser: window.CalEngine   Node: module.exports
+ *
+ * Conventions
+ *  - All internal dates are "day numbers": integer days since 1970-01-01 (UTC).
+ *    Converting through UTC-noon Date objects avoids any timezone/DST drift.
+ *  - Weekday: 0 = Sunday … 6 = Saturday.
+ *  - Hijri dates come from Intl 'islamic-umalqura' (the official Saudi calendar).
+ *    If the runtime lacks it, a tabular (Kuwaiti) arithmetic fallback is used.
+ *  - secParity: 0 = first colour (blue), 1 = second colour (red). It is the parity
+ *    of the secondary month number (even month -> 1), which reproduces the PDF
+ *    (Jun red, Jul blue, …) and keeps alternating across year boundaries.
+ *
+ * Month offsets (moon-sighting corrections)
+ *  opts.monthOffsets = { "1447-9": 1 } moves the start of Ramadan 1447 one day
+ *  later than Umm al-Qura. Start of each month is computed by a forward pass:
+ *     start(m) = clamp(uq(m) + offset(m), start(m-1) + 29, start(m-1) + 30)
+ *  so every month length stays 29 or 30. Consequences:
+ *   - An offset that would make the PREVIOUS month 28 or 31 days is reduced
+ *     (e.g. +2 after a 29-day month is effectively +1). To move further, also
+ *     offset the previous month.
+ *   - If the shift makes the CURRENT month shorter than 29 relative to the next
+ *     month's Umm al-Qura start, the next month is pushed too ("later months
+ *     follow") until a month absorbs the difference.
+ *   Offsets are clamped to -2..+2.
+ */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (typeof window !== 'undefined') window.CalEngine = api;
+  else if (root) root.CalEngine = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var DAY_MS = 86400000;
+
+  /* ------------------------------------------------------------------ *
+   * Basic day-number helpers
+   * ------------------------------------------------------------------ */
+  function dnFromYMD(y, m, d) { return Math.round(Date.UTC(y, m - 1, d, 12) / DAY_MS - 0.5); }
+  function dateFromDn(dn) { return new Date(dn * DAY_MS + DAY_MS / 2); } // UTC noon
+  function ymdFromDn(dn) {
+    var t = dateFromDn(dn);
+    return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() };
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function isoFromDn(dn) { var g = ymdFromDn(dn); return g.y + '-' + pad(g.m) + '-' + pad(g.d); }
+  function dnFromIso(iso) { var p = String(iso).split('-'); return dnFromYMD(+p[0], +p[1], +p[2]); }
+  function weekdayOf(dn) { return ((dn + 4) % 7 + 7) % 7; } // 1970-01-01 was Thursday
+  function gDaysInMonth(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+  function toDn(x) {
+    if (typeof x === 'number') return x;
+    if (typeof x === 'string') return dnFromIso(x);
+    if (x instanceof Date) return dnFromYMD(x.getFullYear(), x.getMonth() + 1, x.getDate()); // local calendar day
+    throw new Error('Bad date: ' + x);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Umm al-Qura conversion (Intl) with tabular fallback
+   * ------------------------------------------------------------------ */
+  var uqFmt = null;
+  try {
+    var f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',
+      { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
+    if (f.resolvedOptions().calendar === 'islamic-umalqura') uqFmt = f;
+  } catch (e) { uqFmt = null; }
+
+  // Tabular Islamic calendar (civil, Kuwaiti-style) – fallback only.
+  var ISL_EPOCH_DN = -492148; // 1 Muharram 1 AH (Julian 16 Jul 622) as day number
+  function tabularHijri(dn) {
+    var days = dn - ISL_EPOCH_DN;
+    var cycle = Math.floor(days / 10631), rem = days - cycle * 10631;
+    var y = 0, ylen;
+    for (y = 0; y < 30; y++) {
+      ylen = ((11 * (y + 1) + 14) % 30) < 11 ? 355 : 354;
+      if (rem < ylen) break;
+      rem -= ylen;
+    }
+    var hy = cycle * 30 + y + 1, hm = 1, mlen;
+    for (hm = 1; hm <= 12; hm++) {
+      mlen = (hm % 2 === 1) ? 30 : 29;
+      if (hm === 12 && ylen === 355) mlen = 30;
+      if (rem < mlen) break;
+      rem -= mlen;
+    }
+    return { hy: hy, hm: hm, hd: rem + 1 };
+  }
+
+  var hijriCache = {};
+  /** Umm al-Qura Hijri date of a day number (no user offsets). */
+  function uqHijri(dn) {
+    var c = hijriCache[dn];
+    if (c) return c;
+    var r;
+    if (uqFmt) {
+      var parts = uqFmt.formatToParts(dateFromDn(dn)), o = {};
+      for (var i = 0; i < parts.length; i++) o[parts[i].type] = parts[i].value;
+      r = { hy: parseInt(o.year || o.relatedYear, 10), hm: parseInt(o.month, 10), hd: parseInt(o.day, 10) };
+      if (!(r.hy > 0 && r.hm > 0 && r.hd > 0)) r = tabularHijri(dn);
+    } else r = tabularHijri(dn);
+    hijriCache[dn] = r;
+    return r;
+  }
+
+  // Month index: continuous counter of Hijri months.
+  function mIndex(hy, hm) { return hy * 12 + (hm - 1); }
+  function mFromIndex(mi) { return { hy: Math.floor(mi / 12), hm: mi - Math.floor(mi / 12) * 12 + 1 }; }
+
+  var uqStartCache = {};
+  /** Day number of 1 hm/hy per Umm al-Qura. Estimate from mean lunation, then scan. */
+  function uqMonthStart(mi) {
+    if (uqStartCache[mi] !== undefined) return uqStartCache[mi];
+    var est = Math.round(ISL_EPOCH_DN + (mi - 12) * 29.530588853) + 14; // mid-month guess (mi 12 = 1/1 AH)
+    var target = mFromIndex(mi), dn = est, guard = 0;
+    // Converge: step back to day 1 and by whole months until on 1 hm/hy.
+    while (guard++ < 20) {
+      var h = uqHijri(dn), dm = mIndex(h.hy, h.hm) - mi;
+      if (dm === 0 && h.hd === 1) break;
+      dn -= (h.hd - 1) + Math.round(dm * 29.530588853);
+    }
+    // final safety: ensure dn is day 1 of target month
+    var hh = uqHijri(dn);
+    if (!(hh.hd === 1 && hh.hm === target.hm && hh.hy === target.hy)) {
+      for (var k = -3; k <= 3; k++) {
+        hh = uqHijri(dn + k);
+        if (hh.hd === 1 && hh.hm === target.hm && hh.hy === target.hy) { dn += k; break; }
+      }
+    }
+    uqStartCache[mi] = dn;
+    return dn;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Offsets-adjusted Hijri months
+   * ------------------------------------------------------------------ */
+  function offsetOf(offsets, mi) {
+    if (!offsets) return 0;
+    var m = mFromIndex(mi), v = offsets[m.hy + '-' + m.hm];
+    v = parseInt(v, 10);
+    if (!v) return 0;
+    return Math.max(-2, Math.min(2, v));
+  }
+  function offsetsSig(offsets) {
+    if (!offsets) return '';
+    var keys = Object.keys(offsets).filter(function (k) { return parseInt(offsets[k], 10); }).sort();
+    return keys.map(function (k) { return k + ':' + offsets[k]; }).join(',');
+  }
+  var adjCache = {};
+  /** Adjusted start day number of Hijri month index mi (see header for the rule). */
+  function monthStart(mi, offsets) {
+    var sig = offsetsSig(offsets);
+    if (!sig) return uqMonthStart(mi);
+    var key = sig + '|' + mi;
+    if (adjCache[key] !== undefined) return adjCache[key];
+    var w = mi - 24; // window far enough back to absorb any clamp chain
+    var s = uqMonthStart(w) + offsetOf(offsets, w);
+    for (var k = w + 1; k <= mi; k++) {
+      var want = uqMonthStart(k) + offsetOf(offsets, k);
+      s = Math.max(s + 29, Math.min(s + 30, want));
+    }
+    adjCache[key] = s;
+    return s;
+  }
+  function monthLength(mi, offsets) { return monthStart(mi + 1, offsets) - monthStart(mi, offsets); }
+
+  /** Hijri date of a day number honouring offsets. */
+  function hijriAt(dn, offsets) {
+    var h = uqHijri(dn);
+    if (!offsetsSig(offsets)) return { hy: h.hy, hm: h.hm, hd: h.hd };
+    var mi = mIndex(h.hy, h.hm);
+    for (var k = mi + 1; k >= mi - 2; k--) {
+      var s = monthStart(k, offsets);
+      if (dn >= s) { var m = mFromIndex(k); return { hy: m.hy, hm: m.hm, hd: dn - s + 1 }; }
+    }
+    return { hy: h.hy, hm: h.hm, hd: h.hd };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Seasons — Meeus, Astronomical Algorithms ch. 27 (with periodic terms)
+   * ------------------------------------------------------------------ */
+  var PER = [ // [A, B, C]
+    [485, 324.96, 1934.136], [203, 337.23, 32964.467], [199, 342.08, 20.186], [182, 27.85, 445267.112],
+    [156, 73.14, 45036.886], [136, 171.52, 22518.443], [77, 222.54, 65928.934], [74, 296.72, 3034.906],
+    [70, 243.58, 9037.513], [58, 119.81, 33718.147], [52, 297.17, 150.678], [50, 21.02, 2281.226],
+    [45, 247.54, 29929.562], [44, 325.15, 31555.956], [29, 60.93, 4443.417], [18, 155.12, 67555.328],
+    [17, 288.79, 4562.452], [16, 198.04, 62894.029], [14, 199.76, 31436.921], [12, 95.39, 14577.848],
+    [12, 287.11, 31931.756], [12, 320.81, 34777.259], [9, 227.73, 1222.114], [8, 15.45, 16859.074]
+  ];
+  // Mean JDE0 for years 1000–3000 (Table 27.B): March eq, June sol, Sept eq, Dec sol.
+  var MEAN = [
+    [2451623.80984, 365242.37404, 0.05169, -0.00411, -0.00057],
+    [2451716.56767, 365241.62603, 0.00325, 0.00888, -0.00030],
+    [2451810.21715, 365242.01767, -0.11575, 0.00337, 0.00078],
+    [2451900.05952, 365242.74049, -0.06223, -0.00823, 0.00032]
+  ];
+  function rad(d) { return d * Math.PI / 180; }
+  /** JDE (dynamical time) of event k (0=Mar,1=Jun,2=Sep,3=Dec) in year y. */
+  function seasonJDE(y, k) {
+    var Y = (y - 2000) / 1000, c = MEAN[k];
+    var jde0 = c[0] + c[1] * Y + c[2] * Y * Y + c[3] * Y * Y * Y + c[4] * Y * Y * Y * Y;
+    var T = (jde0 - 2451545.0) / 36525;
+    var W = 35999.373 * T - 2.47;
+    var dl = 1 + 0.0334 * Math.cos(rad(W)) + 0.0007 * Math.cos(rad(2 * W));
+    var S = 0;
+    for (var i = 0; i < PER.length; i++) S += PER[i][0] * Math.cos(rad(PER[i][1] + PER[i][2] * T));
+    return jde0 + 0.00001 * S / dl;
+  }
+  /** ΔT = TD − UT in seconds (Espenak & Meeus polynomials, good 1986–2150). */
+  function deltaT(y) {
+    var t;
+    if (y < 2005) { t = y - 2000; return 63.86 + 0.3345 * t - 0.060374 * t * t + 0.0017275 * t * t * t; }
+    if (y < 2050) { t = y - 2000; return 62.92 + 0.32217 * t + 0.005589 * t * t; }
+    t = (y - 1820) / 100; return -20 + 32 * t * t - 0.5628 * (2150 - y);
+  }
+  var seasonCache = {};
+  /** Riyadh (UTC+3) calendar dates of the four season starts of Gregorian year gYear. */
+  function seasonsFor(gYear) {
+    if (seasonCache[gYear]) return seasonCache[gYear];
+    var names = ['spring', 'summer', 'autumn', 'winter'], out = {};
+    for (var k = 0; k < 4; k++) {
+      var jdUT = seasonJDE(gYear, k) - deltaT(gYear) / 86400;
+      var msUTC = (jdUT - 2440587.5) * DAY_MS;
+      var riyadh = new Date(msUTC + 3 * 3600000);
+      out[names[k]] = riyadh.getUTCFullYear() + '-' + pad(riyadh.getUTCMonth() + 1) + '-' + pad(riyadh.getUTCDate());
+      out[names[k] + 'Time'] = new Date(msUTC).toISOString(); // exact instant (UTC)
+    }
+    seasonCache[gYear] = out;
+    return out;
+  }
+  /** Season of a day number + whether it is the start day. */
+  function seasonOf(dn) {
+    var y = ymdFromDn(dn).y, cur = seasonsFor(y), prev = seasonsFor(y - 1);
+    var list = [
+      ['winter', dnFromIso(prev.winter)], ['spring', dnFromIso(cur.spring)], ['summer', dnFromIso(cur.summer)],
+      ['autumn', dnFromIso(cur.autumn)], ['winter', dnFromIso(cur.winter)]
+    ];
+    var s = list[0];
+    for (var i = 0; i < list.length; i++) if (dn >= list[i][1]) s = list[i];
+    return { season: s[0], seasonStart: dn === s[1] };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Names & digits
+   * ------------------------------------------------------------------ */
+  var names = {
+    h: {
+      ar: ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'],
+      arAlt: ['المحرّم', 'صفر', 'ربيع الأوّل', 'ربيع الثاني', 'جمادى الأولى', 'جمادى الثانية', 'رجب', 'شعبان', 'رمضان', 'شوّال', 'ذو القِعدة', 'ذو الحِجّة'],
+      en: ['Muharram', 'Safar', 'Rabia I', 'Rabia II', 'Jumada I', 'Jumada II', 'Rajab', 'Shaban', 'Ramadhan', 'Shawwal', 'Thul-Qidah', 'Thul-Hijjah'],
+      enAlt: ['Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani', 'Jumada al-Ula', 'Jumada al-Akhirah', 'Rajab', "Sha'ban", 'Ramadan', 'Shawwal', "Dhu al-Qa'dah", 'Dhu al-Hijjah']
+    },
+    g: {
+      ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+      arLevant: ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'],
+      arMaghreb: ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان', 'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+      en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      enLong: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+    },
+    wd: {
+      ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+      en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+    }
+  };
+  var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+  /** Render a number/string with Arabic-Indic ('arab') or Latin ('latn') digits. */
+  function digits(n, style) {
+    var s = String(n);
+    if (style !== 'arab') return s;
+    return s.replace(/[0-9]/g, function (c) { return AR_DIGITS[+c]; });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Built-in fallback data (used for any field missing from opts.data)
+   * School ranges for 1447 were read off the reference PDF. Eid holidays are
+   * left to eidRules (which reproduce the PDF exactly for 1447 and follow
+   * user month offsets).
+   * ------------------------------------------------------------------ */
+  var FALLBACK = {
+    fixed: [
+      { month: 2, day: 22, key: 'founding', ar: 'يوم التأسيس', en: 'Founding Day' },
+      { month: 3, day: 11, key: 'flag', ar: 'يوم العلم', en: 'Flag Day' },
+      { month: 9, day: 23, key: 'national', ar: 'اليوم الوطني', en: 'National Day' }
+    ],
+    hijriEvents: [
+      { hm: 1, hd: 1, key: 'hijriNewYear', ar: 'رأس السنة الهجرية', en: 'Islamic New Year' },
+      { hm: 1, hd: 10, key: 'ashura', ar: 'عاشوراء', en: 'Ashura' },
+      { hm: 9, hd: 1, key: 'ramadanStart', ar: 'بداية رمضان', en: 'Ramadan begins' },
+      { hm: 10, hd: 1, key: 'eidFitr', ar: 'عيد الفطر', en: 'Eid al-Fitr' },
+      { hm: 12, hd: 8, key: 'tarwiyah', ar: 'يوم التروية', en: 'Day of Tarwiyah' },
+      { hm: 12, hd: 9, key: 'arafah', ar: 'يوم عرفة', en: 'Day of Arafah' },
+      { hm: 12, hd: 10, key: 'eidAdha', ar: 'عيد الأضحى', en: 'Eid al-Adha' }
+    ],
+    // Hijri [month, day] inclusive ranges, as seen in the PDF (1447):
+    // Fitr: 26 Ramadan → 5 Shawwal; Adha: 7 → 15 Dhul-Hijjah.
+    eidRules: {
+      fitr: { fromHijri: [9, 26], toHijri: [10, 5], ar: 'إجازة عيد الفطر', en: 'Eid al-Fitr holiday' },
+      adha: { fromHijri: [12, 7], toHijri: [12, 15], ar: 'إجازة عيد الأضحى', en: 'Eid al-Adha holiday' }
+    },
+    schoolCalendars: {
+      '1447': {
+        label: '1447',
+        terms: [],
+        holidays: [
+          { start: '2025-06-26', end: '2025-08-23', ar: 'الإجازة الصيفية', en: 'Summer vacation', kind: 'school' },
+          { start: '2025-10-12', end: '2025-10-12', ar: 'إجازة نهاية أسبوع مطولة', en: 'Long weekend', kind: 'school' },
+          { start: '2025-11-23', end: '2025-11-27', ar: 'إجازة الخريف', en: 'Autumn break', kind: 'school' },
+          { start: '2025-12-11', end: '2025-12-11', ar: 'إجازة نهاية أسبوع مطولة', en: 'Long weekend', kind: 'school' },
+          { start: '2025-12-14', end: '2025-12-14', ar: 'إجازة نهاية أسبوع مطولة', en: 'Long weekend', kind: 'school' },
+          { start: '2026-01-11', end: '2026-01-15', ar: 'إجازة منتصف العام', en: 'Mid-year break', kind: 'school' },
+          { start: '2026-03-08', end: '2026-03-12', ar: 'إجازة ما قبل عيد الفطر', en: 'Pre-Eid break', kind: 'school' },
+          { start: '2026-03-25', end: '2026-03-26', ar: 'إجازة مدارس', en: 'School break', kind: 'school' }
+        ]
+      }
+    },
+    // Explicit salary dates ("YYYY-MM" -> iso) that beat the rule.
+    salaryOverrides: {}
+  };
+
+  function pickData(d) {
+    d = d || {};
+    var out = {};
+    ['fixed', 'hijriEvents', 'eidRules', 'schoolCalendars', 'salaryOverrides'].forEach(function (k) {
+      out[k] = (d[k] !== undefined && d[k] !== null) ? d[k] : FALLBACK[k];
+    });
+    // If caller supplies school calendars, still keep built-in years they don't cover.
+    if (d.schoolCalendars) {
+      out.schoolCalendars = {};
+      Object.keys(FALLBACK.schoolCalendars).forEach(function (y) { out.schoolCalendars[y] = FALLBACK.schoolCalendars[y]; });
+      Object.keys(d.schoolCalendars).forEach(function (y) { out.schoolCalendars[y] = d.schoolCalendars[y]; });
+    }
+    // data.js stores payday overrides under salary.overrides
+    if (!d.salaryOverrides && d.salary && d.salary.overrides) out.salaryOverrides = d.salary.overrides;
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Range collectors for a [fromDn, toDn] window
+   * ------------------------------------------------------------------ */
+  function hijriToDn(hy, hm, hd, offsets) { return monthStart(mIndex(hy, hm), offsets) + hd - 1; }
+
+  /** Eid & school ranges: [{s,e,kind,ar,en}] */
+  function collectHolidays(data, fromDn, toDn, offsets) {
+    var res = [], coveredEid = {}; // hijri year -> true when data has explicit eid ranges
+    Object.keys(data.schoolCalendars || {}).forEach(function (y) {
+      var cal = data.schoolCalendars[y] || {};
+      (cal.holidays || []).forEach(function (h) {
+        var r = { s: dnFromIso(h.start), e: dnFromIso(h.end || h.start), kind: h.kind === 'eid' ? 'eid' : 'school', ar: h.ar, en: h.en };
+        res.push(r);
+        if (r.kind === 'eid') coveredEid[uqHijri(r.s).hy] = coveredEid[uqHijri(r.e).hy] = true;
+      });
+    });
+    // Rule-based eid for Hijri years without explicit eid data.
+    var rules = data.eidRules || {};
+    var hy0 = uqHijri(fromDn).hy - 1, hy1 = uqHijri(toDn).hy + 1;
+    for (var hy = hy0; hy <= hy1; hy++) {
+      if (coveredEid[hy]) continue;
+      ['fitr', 'adha'].forEach(function (k) {
+        var r = rules[k];
+        if (!r || !r.fromHijri || !r.toHijri) return;
+        var s = hijriToDn(hy, r.fromHijri[0], r.fromHijri[1], offsets);
+        var e = hijriToDn(hy, r.toHijri[0], r.toHijri[1], offsets);
+        res.push({ s: s, e: e, kind: 'eid', ar: r.ar || (k === 'fitr' ? 'إجازة عيد الفطر' : 'إجازة عيد الأضحى'), en: r.en || (k === 'fitr' ? 'Eid al-Fitr holiday' : 'Eid al-Adha holiday'), rule: true });
+      });
+    }
+    return res.filter(function (r) { return r.e >= fromDn && r.s <= toDn; });
+  }
+
+  function isWeekend(dn, weekend) { return weekend.indexOf(weekdayOf(dn)) >= 0; }
+
+  /**
+   * Salary day for Gregorian month (y,m):
+   *  1) explicit override from data.salaryOverrides["YYYY-MM"];
+   *  2) day `salaryDay` (clamped to month length);
+   *  3) if it falls inside an Eid holiday → first day of that holiday
+   *     (PDF: 27 May 2026 → Sun 24 May 2026, the first Eid-holiday day);
+   *  4) if on a weekend: go back one day if the previous day is a working day
+   *     (Fri→Thu), otherwise forward to the next working day (Sat→Sun).
+   */
+  function salaryFor(y, m, opts, data, holidays) {
+    var key = y + '-' + pad(m);
+    if (data.salaryOverrides && data.salaryOverrides[key]) return dnFromIso(data.salaryOverrides[key]);
+    var weekend = opts.weekend;
+    var dn = dnFromYMD(y, m, Math.min(opts.salaryDay, gDaysInMonth(y, m)));
+    for (var i = 0; i < holidays.length; i++) {
+      var h = holidays[i];
+      if (h.kind === 'eid' && dn >= h.s && dn <= h.e) { dn = h.s; break; }
+    }
+    if (isWeekend(dn, weekend)) {
+      if (!isWeekend(dn - 1, weekend)) dn -= 1;
+      else { var k = 0; while (isWeekend(dn, weekend) && k++ < 7) dn += 1; }
+    }
+    return dn;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * buildYear
+   * ------------------------------------------------------------------ */
+  function normOpts(opts) {
+    opts = opts || {};
+    return {
+      mode: opts.mode === 'gregorian' ? 'gregorian' : 'hijri',
+      monthOffsets: opts.monthOffsets || {},
+      salaryDay: opts.salaryDay || 27,
+      weekend: Array.isArray(opts.weekend) ? opts.weekend : [5, 6],
+      data: opts.data || (typeof window !== 'undefined' ? window.CAL_DATA : undefined),
+      today: opts.today // optional iso override (tests)
+    };
+  }
+
+  function buildYear(year, opts) {
+    var o = normOpts(opts), data = pickData(o.data), offs = o.monthOffsets;
+    year = parseInt(year, 10);
+    // 1) month skeletons: [startDn, length]
+    var sk = [];
+    for (var m = 1; m <= 12; m++) {
+      if (o.mode === 'hijri') {
+        var mi = mIndex(year, m);
+        sk.push({ s: monthStart(mi, offs), len: monthLength(mi, offs) });
+      } else sk.push({ s: dnFromYMD(year, m, 1), len: gDaysInMonth(year, m) });
+    }
+    var fromDn = sk[0].s, toDn = sk[11].s + sk[11].len - 1;
+    var todayDn = o.today ? dnFromIso(o.today) : toDn0(today());
+
+    // 2) per-window lookups
+    var holidays = collectHolidays(data, fromDn - 40, toDn + 40, offs);
+    var salary = {};
+    var g0 = ymdFromDn(fromDn), g1 = ymdFromDn(toDn);
+    for (var gi = g0.y * 12 + g0.m - 1; gi <= g1.y * 12 + g1.m - 1; gi++) {
+      salary[salaryFor(Math.floor(gi / 12), gi % 12 + 1, o, data, holidays)] = true;
+    }
+    var fixed = data.fixed || [], hEv = data.hijriEvents || [];
+    var terms = [];
+    Object.keys(data.schoolCalendars || {}).forEach(function (y) {
+      ((data.schoolCalendars[y] || {}).terms || []).forEach(function (t) { terms.push(t); });
+    });
+    var TAGS = { national: 1, founding: 1, flag: 1 };
+    var SEASON_LBL = { spring: ['بداية الربيع', 'Spring begins'], summer: ['بداية الصيف', 'Summer begins'], autumn: ['بداية الخريف', 'Autumn begins'], winter: ['بداية الشتاء', 'Winter begins'] };
+
+    // 3) months & days
+    var months = sk.map(function (k, idx) {
+      var mNo = idx + 1, days = [], spans = [], seen = {};
+      for (var i = 0; i < k.len; i++) {
+        var dn = k.s + i, g = ymdFromDn(dn), h = hijriAt(dn, offs), wd = weekdayOf(dn);
+        var sec = o.mode === 'hijri' ? { d: g.d, m: g.m, y: g.y } : { d: h.hd, m: h.hm, y: h.hy };
+        var sk2 = sec.y + '-' + sec.m;
+        if (!seen[sk2]) { seen[sk2] = 1; spans.push({ cal: o.mode === 'hijri' ? 'g' : 'h', month: sec.m, year: sec.y, parity: sec.m % 2 === 0 ? 1 : 0 }); }
+        var tags = [], events = [];
+        if (isWeekend(dn, o.weekend)) tags.push('weekend');
+        for (var j = 0; j < holidays.length; j++) {
+          var hol = holidays[j];
+          if (dn >= hol.s && dn <= hol.e) {
+            if (tags.indexOf(hol.kind) < 0) tags.push(hol.kind);
+            if (dn === hol.s) events.push({ key: hol.kind + 'HolidayStart', ar: hol.ar, en: hol.en });
+          }
+        }
+        if (salary[dn]) { tags.push('salary'); events.push({ key: 'salary', ar: 'صرف الرواتب', en: 'Payday' }); }
+        fixed.forEach(function (f) {
+          if (f.month === g.m && f.day === g.d) {
+            if (TAGS[f.key] && tags.indexOf(f.key) < 0) tags.push(f.key);
+            events.push({ key: f.key, ar: f.ar, en: f.en });
+          }
+        });
+        hEv.forEach(function (e) { if (e.hm === h.hm && e.hd === h.hd) events.push({ key: e.key, ar: e.ar, en: e.en }); });
+        terms.forEach(function (t) {
+          if (t.start && dnFromIso(t.start) === dn) events.push({ key: 'termStart', ar: 'بداية ' + (t.label || 'الفصل الدراسي'), en: 'Term start' + (t.labelEn ? ': ' + t.labelEn : '') });
+          if (t.end && dnFromIso(t.end) === dn) events.push({ key: 'termEnd', ar: 'نهاية ' + (t.label || 'الفصل الدراسي'), en: 'Term end' + (t.labelEn ? ': ' + t.labelEn : '') });
+        });
+        var se = seasonOf(dn);
+        if (se.seasonStart) events.push({ key: se.season + 'Start', ar: SEASON_LBL[se.season][0], en: SEASON_LBL[se.season][1] });
+        if (dn === todayDn) tags.push('today');
+        days.push({
+          d: i + 1, sd: sec.d, sm: sec.m, sy: sec.y,
+          iso: isoFromDn(dn), hy: h.hy, hm: h.hm, hd: h.hd, gy: g.y, gm: g.m, gd: g.d,
+          weekday: wd, secParity: sec.m % 2 === 0 ? 1 : 0,
+          tags: tags, tag: dominantTag(tags),
+          season: se.season, seasonStart: se.seasonStart, events: events
+        });
+      }
+      return {
+        index: mNo, year: year, nameKey: (o.mode === 'hijri' ? 'h' : 'g') + mNo,
+        startWeekday: weekdayOf(k.s), length: k.len, spans: spans, days: days
+      };
+    });
+
+    var fy = o.mode === 'hijri' ? ymdFromDn(fromDn).y : uqHijri(fromDn).hy;
+    var ly = o.mode === 'hijri' ? ymdFromDn(toDn).y : hijriAt(toDn, offs).hy;
+    return { mode: o.mode, year: year, label: fy === ly ? String(fy) : fy + '-' + ly, months: months };
+  }
+
+  /**
+   * Colour precedence (matches the PDF): national/founding/flag > salary >
+   * weekend > eid > school. Returns null when the cell is plain.
+   */
+  var PRECEDENCE = ['national', 'founding', 'flag', 'salary', 'weekend', 'eid', 'school'];
+  function dominantTag(tags) {
+    for (var i = 0; i < PRECEDENCE.length; i++) if (tags.indexOf(PRECEDENCE[i]) >= 0) return PRECEDENCE[i];
+    return null;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Small public helpers
+   * ------------------------------------------------------------------ */
+  function toDn0(iso) { return dnFromIso(iso); }
+  /** Local (device) date as ISO string. */
+  function today() {
+    var t = new Date();
+    return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
+  }
+  /** Hijri date of a Date / ISO string / day number. opts.monthOffsets honoured. */
+  function hijriOf(date, opts) {
+    var h = hijriAt(toDn(date), opts && opts.monthOffsets);
+    return { hy: h.hy, hm: h.hm, hd: h.hd };
+  }
+  /** Gregorian ISO date of a Hijri date (honours opts.monthOffsets). */
+  function gregOf(hy, hm, hd, opts) { return isoFromDn(hijriToDn(hy, hm, hd || 1, opts && opts.monthOffsets)); }
+  /** Start ISO and length of a Hijri month (honours offsets). */
+  function hijriMonth(hy, hm, opts) {
+    var mi = mIndex(hy, hm), off = opts && opts.monthOffsets;
+    return { start: isoFromDn(monthStart(mi, off)), length: monthLength(mi, off) };
+  }
+
+  return {
+    buildYear: buildYear,
+    hijriOf: hijriOf,
+    gregOf: gregOf,
+    hijriMonth: hijriMonth,
+    today: today,
+    seasonsFor: seasonsFor,
+    names: names,
+    digits: digits,
+    fallbackData: FALLBACK,
+    usingUmmAlQura: !!uqFmt,
+    _internal: { dnFromIso: dnFromIso, isoFromDn: isoFromDn, weekdayOf: weekdayOf, seasonJDE: seasonJDE, dominantTag: dominantTag }
+  };
+});
+
+</script>
+<script>
+/*
+ * CAL_DATA — curated Saudi calendar data (school calendar, Eid holidays, fixed national days,
+ * Hijri events, salary rule, live API references).
+ *
+ * Calendar basis: Umm al-Qura (Intl 'islamic-umalqura' / AlAdhan calendarMethod=UAQ).
+ * All dates are ISO Gregorian 'YYYY-MM-DD', inclusive ranges (start..end), including adjacent Fri/Sat
+ * when the official break includes them.
+ *
+ * schoolCalendars keys = the Hijri year the ACADEMIC year starts in, as the Ministry of Education
+ * names it ("العام الدراسي 1447هـ" = Aug 2025 – Jun 2026). A Hijri-year view (e.g. 1447 = Jun 2025 – Jun 2026)
+ * spans two academic years, so the engine should scan ALL schoolCalendars entries and match by date,
+ * not only the entry with the same key.
+ *
+ * Overlap convention: when a 'school' and an 'eid' range overlap (e.g. 1447 Eid al-Fitr), 'eid' should win
+ * for colouring (matches the reference PDF: light-blue inside the peach block).
+ *
+ * confidence: 'high' = official / multiple consistent sources; 'medium' = reliable press only or inferred end date.
+ */
+(function () {
+  var MOE_CAL = 'https://www.moe.gov.sa/ar/education/generaleducation/pages/academiccalendar.aspx';
+  var MOE_CAL_EN = 'https://moe.gov.sa/en/education/generaleducation/pages/academiccalendar.aspx';
+  var SABQ_2SEM = 'https://sabq.org/article/88W5Bkt';
+  var GULF_2SEM = 'https://gulfnews.com/world/gulf/saudi/saudi-arabia-returns-to-two-semester-school-year-unveils-four-year-academic-roadmap-1.500223782';
+  var SV_1447 = 'https://www.schoolvoice.com/en/blog/saudi-arabia-returns-to-two-semester-school-system-starting-1447-ah-2025-2026';
+  var SHB_1447 = 'https://shbabbek.com/show/259351';
+  var OKAZ_DEC = 'https://www.okaz.com.sa/local/na/2224777';
+  var AJEL_1448 = 'https://ajel.sa/guide/school-calendar/holidays';
+  var AJEL_EID_1448 = 'https://ajel.sa/guide/school-calendar/eid-holidays';
+  var AJEL_SEM = 'https://ajel.sa/guide/school-calendar/semesters';
+  var SABQ_1448 = 'https://sabq.org/mawaeed/school-calendar-1448';
+  var OKAZ_1448X = 'https://www.okaz.com.sa/local/na/2271297';
+  var MDARES = 'https://mdares.ai/sa-ar/calendar';
+  var OKAZ_FITR = 'https://www.okaz.com.sa/local/na/2241353';
+  var OKAZ_FITR_MOH = 'https://www.okaz.com.sa/local/na/2238668';
+  var OKAZ_ADHA = 'https://www.okaz.com.sa/local/na/2249219';
+  var CAPSULAA = 'https://www.capsulaa.sa/saudi-arabia-services/%D8%A8%D8%AF%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D8%AF%D9%88%D8%A7%D9%85-%D8%A7%D9%84%D8%B1%D8%B3%D9%85%D9%8A-%D9%84%D9%84%D8%AF%D9%88%D8%A7%D8%A6%D8%B1-%D8%A7%D9%84%D8%AD%D9%83%D9%88%D9%85%D9%8A%D8%A9/';
+  var GULF_FITR_PVT = 'https://gulfnews.com/world/gulf/saudi/saudi-arabia-announces-eid-al-fitr-holidays-for-private-and-non-profit-sectors-1.500462986';
+  var AJEL_SALARY = 'https://ajel.sa/guide/salaries/payment-date';
+  var MOF_PAYROLL = 'https://www.mof.gov.sa/mediacenter/Payroll/Pages/2026.aspx';
+  var FLAG_MOE = 'https://moe.gov.sa/en/updates-and-media/updates/saudi-flag-day';
+  var FLAG_HB = 'https://www.harpersbazaararabia.com/culture/is-saudi-flag-day-a-public-holiday';
+  var FOUNDING_TAD = 'https://timeanddate.com/holidays/saudi-arabia/founding-day';
+  var FOUNDING_BALADY = 'https://balady.gov.sa/ar/events/%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%AA%D8%A3%D8%B3%D9%8A%D8%B3';
+  var ALADHAN_DOC = 'https://aladhan.com/islamic-calendar-api';
+  var ALADHAN_METHODS = 'https://api.aladhan.com/v1/islamicCalendar/methods';
+
+  function H(start, end, ar, en, kind, src, extra) {
+    var o = { start: start, end: end, ar: ar, en: en, kind: kind, source: src };
+    if (extra) for (var k in extra) o[k] = extra[k];
+    return o;
+  }
+
+  var CAL_DATA = {
+    updated: '2026-12-20',
+    calendarBasis: {
+      ar: 'تقويم أم القرى',
+      en: 'Umm al-Qura',
+      note: 'Engine uses Intl.DateTimeFormat("en-u-ca-islamic-umalqura"). Official 1447 events (Ramadan start 2026-02-18, Eid al-Fitr 2026-03-20, Eid al-Adha 2026-05-27) matched Umm al-Qura. Moon sighting can shift Ramadan/Shawwal/Dhul-Hijjah by ±1 day: use monthOffsets.'
+    },
+
+    sources: [
+      { title: 'وزارة التعليم — التقويم الدراسي (1447، 1448، بداية 1449)', url: MOE_CAL },
+      { title: 'MOE — Academic Calendar (EN)', url: MOE_CAL_EN },
+      { title: 'سبق — اعتماد فصلين دراسيين وإجازة منتصف عام مطولة (5 Aug 2025)', url: SABQ_2SEM },
+      { title: 'Gulf News — Saudi returns to two-semester school year, 4-year roadmap', url: GULF_2SEM },
+      { title: 'SchoolVoice — 1447 two-semester calendar dates', url: SV_1447 },
+      { title: 'شباب بك — الإجازات المطولة 1447', url: SHB_1447 },
+      { title: 'عكاظ — الإجازة المطولة الثانية للفصل الأول 1447 (الخميس–الأحد)', url: OKAZ_DEC },
+      { title: 'عاجل — إجازات المدارس 1448 (بداية/نهاية/مدة)', url: AJEL_1448 },
+      { title: 'عاجل — إجازات الأعياد للمدارس 1448', url: AJEL_EID_1448 },
+      { title: 'عاجل — مواعيد الفصول الدراسية', url: AJEL_SEM },
+      { title: 'سبق مواعيد — التقويم الدراسي 1448', url: SABQ_1448 },
+      { title: 'عكاظ — الإجازات الإضافية 1448 حسب المناطق', url: OKAZ_1448X },
+      { title: 'mdares.ai — التقويم الدراسي 1448', url: MDARES },
+      { title: 'عكاظ — عودة موظفي الدولة بعد إجازة عيد الفطر 1447', url: OKAZ_FITR },
+      { title: 'عكاظ — تعميم الصحة لإجازة عيد الفطر 1447 (بناءً على تعميم الموارد البشرية)', url: OKAZ_FITR_MOH },
+      { title: 'عكاظ — إجازة عيد الأضحى 1447 (حكومي 11 يومًا، خاص 4 أيام)', url: OKAZ_ADHA },
+      { title: 'كبسولة — دوام الجهات الحكومية بعد العيد 1447 والمادة 127 من اللائحة', url: CAPSULAA },
+      { title: 'Gulf News — Eid al-Fitr 2026 private sector holiday (HRSD)', url: GULF_FITR_PVT },
+      { title: 'عاجل — موعد صرف الرواتب (قاعدة 27 وجدول 2026)', url: AJEL_SALARY },
+      { title: 'وزارة المالية — مواعيد صرف الرواتب 2026', url: MOF_PAYROLL },
+      { title: 'MOE — Saudi Flag Day', url: FLAG_MOE },
+      { title: "Harper's Bazaar Arabia — Is Saudi Flag Day a public holiday?", url: FLAG_HB },
+      { title: 'بلدي — يوم التأسيس', url: FOUNDING_BALADY },
+      { title: 'timeanddate — Founding Day', url: FOUNDING_TAD },
+      { title: 'AlAdhan — Islamic Calendar API', url: ALADHAN_DOC },
+      { title: 'AlAdhan — calendar methods (UAQ, HJCoSA, DIYANET, MATHEMATICAL)', url: ALADHAN_METHODS }
+    ],
+
+    liveApis: [
+      {
+        name: 'AlAdhan gToH',
+        url: 'https://api.aladhan.com/v1/gToH/{DD-MM-YYYY}?calendarMethod=UAQ',
+        purpose: 'Gregorian → Hijri for one day. Response: {code,status,data:{hijri:{date:"DD-MM-YYYY",day,weekday:{en,ar},month:{number,en,ar,days},year,designation,holidays[],adjustedHolidays[],method},gregorian:{date,day,weekday:{en},month:{number,en},year,...}}}',
+        verified: 'Response shape confirmed 2026-12-20 (20-12-2026 → 11-07-1448, month.days=30, method UAQ).'
+      },
+      {
+        name: 'AlAdhan hToG',
+        url: 'https://api.aladhan.com/v1/hToG/{DD-MM-YYYY}?calendarMethod=UAQ',
+        purpose: 'Hijri → Gregorian for one day (same response shape as gToH).'
+      },
+      {
+        name: 'AlAdhan hToGCalendar',
+        url: 'https://api.aladhan.com/v1/hToGCalendar/{hijriMonth}/{hijriYear}?calendarMethod=UAQ',
+        purpose: 'Whole Hijri month as array of {hijri,gregorian} day objects — best for checking month start/length. Confirmed: 9/1448 → 08-02-2027 … 08-03-2027 (matches Intl Umm al-Qura).'
+      },
+      {
+        name: 'AlAdhan gToHCalendar',
+        url: 'https://api.aladhan.com/v1/gToHCalendar/{gregMonth}/{gregYear}?calendarMethod=UAQ',
+        purpose: 'Whole Gregorian month with Hijri equivalents.'
+      },
+      {
+        name: 'AlAdhan islamicHolidaysByHijriYear',
+        url: 'https://api.aladhan.com/v1/islamicHolidaysByHijriYear/{hijriYear}?calendarMethod=UAQ',
+        purpose: 'Islamic holy days (Ashura, Ramadan, Eids, Arafah…) for a Hijri year.'
+      },
+      {
+        name: 'AlAdhan calendar methods',
+        url: 'https://api.aladhan.com/v1/islamicCalendar/methods',
+        purpose: 'Lists methods. UAQ = pure Umm al-Qura; HJCoSA = Umm al-Qura adjusted by Saudi Supreme Judicial Council sightings for Muharram, Ramadan, Shawwal, Dhul-Hijjah (best for "official announced" dates).'
+      }
+    ],
+    liveApiNotes: 'AlAdhan is free/no key. CORS: AlAdhan is widely used directly from browsers (Access-Control-Allow-Origin:*), but this could NOT be re-verified from the research sandbox (host blocked) — treat live calls as optional enhancement with graceful fallback to Intl umalqura. Recommended use: fetch hToGCalendar with calendarMethod=HJCoSA for months 1/9/10/12 of the displayed year and derive monthOffsets when it differs from UAQ.',
+
+    /* ---------------- School calendars (Ministry of Education, general education) ---------------- */
+    /* Since 1447 the MoE returned to TWO semesters (Council of Ministers, 5 Aug 2025). */
+    schoolCalendars: {
+      '1446': {
+        label: 'العام الدراسي 1446هـ (نهايته فقط) — 2024-2025',
+        labelEn: 'Academic year 1446 (end only)',
+        terms: [],
+        holidays: [
+          H('2025-06-27', '2025-08-23', 'إجازة نهاية العام الدراسي', 'End-of-year (summer) break', 'school', MOE_CAL,
+            { confidence: 'high', note: 'Last school day Thu 2025-06-26 (1 Muharram 1447); 1447 year starts Sun 2025-08-24. Ref PDF also shades 2025-06-26.' })
+        ]
+      },
+
+      '1447': {
+        label: 'العام الدراسي 1447هـ — 2025-2026 (فصلان دراسيان)',
+        labelEn: 'Academic year 1447 AH — 2025-2026 (two semesters)',
+        semesters: 2,
+        source: MOE_CAL,
+        staffReturn: [
+          { date: '2025-08-12', ar: 'عودة الإداريين والمشرفين', en: 'Admin staff & supervisors return', source: MOE_CAL },
+          { date: '2025-08-17', ar: 'عودة المعلمين', en: 'Teachers return', source: MOE_CAL }
+        ],
+        terms: [
+          { start: '2025-08-24', end: '2026-01-08', label: 'الفصل الدراسي الأول', labelEn: 'Semester 1', source: MOE_CAL, confidence: 'high' },
+          { start: '2026-01-18', end: '2026-06-25', label: 'الفصل الدراسي الثاني', labelEn: 'Semester 2', source: MOE_CAL, confidence: 'high' }
+        ],
+        regionalNote: 'Makkah, Madinah, Jeddah, Taif: summer extended, classes started 8 Rabi I 1447 (2025-08-31).',
+        holidays: [
+          H('2025-09-23', '2025-09-23', 'إجازة اليوم الوطني', 'National Day holiday', 'school', MOE_CAL, { confidence: 'high', tag: 'national' }),
+          H('2025-10-12', '2025-10-12', 'إجازة إضافية', 'Additional holiday', 'school', MOE_CAL, { confidence: 'high' }),
+          H('2025-11-21', '2025-11-29', 'إجازة الخريف', 'Autumn break', 'school', SV_1447, { confidence: 'high', note: 'Start 30 Jumada I (MOE); end 8 Jumada II.' }),
+          H('2025-12-11', '2025-12-14', 'إجازة مطولة (إضافية)', 'Long weekend (additional holiday)', 'school', OKAZ_DEC, { confidence: 'high', note: 'Thu–Sun, all regions. MOE lists start 20 Jumada II.' }),
+          H('2026-01-09', '2026-01-17', 'إجازة منتصف العام الدراسي', 'Mid-year break', 'school', SV_1447, { confidence: 'high', note: '20–28 Rajab 1447.' }),
+          H('2026-02-22', '2026-02-22', 'إجازة يوم التأسيس', 'Founding Day holiday', 'school', MOE_CAL, { confidence: 'high', tag: 'founding' }),
+          H('2026-03-06', '2026-03-28', 'إجازة عيد الفطر (المدارس)', 'Eid al-Fitr break (schools)', 'school', SHB_1447, { confidence: 'high', note: '17 Ramadan – 9 Shawwal 1447; return Sun 2026-03-29. Includes Flag Day 11 Mar.' }),
+          H('2026-05-22', '2026-06-01', 'إجازة عيد الأضحى (المدارس)', 'Eid al-Adha break (schools)', 'school', SV_1447, { confidence: 'high', note: '5–15 Dhul-Hijjah 1447; same as government.' }),
+          H('2026-06-26', '2026-08-22', 'إجازة نهاية العام الدراسي', 'End-of-year (summer) break', 'school', MOE_CAL, { confidence: 'high', note: 'Last day Thu 2026-06-25 (10 Muharram 1448); 1448 starts 2026-08-23.' }),
+
+          /* Government-sector Eid holidays (light blue in reference PDF) */
+          H('2026-03-13', '2026-03-24', 'إجازة عيد الفطر (القطاع الحكومي)', 'Eid al-Fitr holiday (government)', 'eid', OKAZ_FITR_MOH,
+            { confidence: 'high', sector: 'government', note: 'From end of work Thu 23 Ramadan (2026-03-12) to end of Tue 5 Shawwal; return Wed 2026-03-25 (per HRSD circular as relayed by MoH/Okaz).' }),
+          H('2026-05-22', '2026-06-01', 'إجازة عيد الأضحى (القطاع الحكومي)', 'Eid al-Adha holiday (government)', 'eid', OKAZ_ADHA,
+            { confidence: 'high', sector: 'government', note: 'From end of work Thu 4 Dhul-Hijjah (2026-05-21), 11 days; return Tue 16 Dhul-Hijjah (2026-06-02).' })
+        ],
+        privateSector: [
+          H('2026-03-19', '2026-03-22', 'إجازة عيد الفطر (القطاع الخاص)', 'Eid al-Fitr holiday (private sector)', 'eid', GULF_FITR_PVT,
+            { confidence: 'medium', note: 'From end of work Wed 29 Ramadan (2026-03-18), 4 days per Labour Law exec. regs art. 24; end date inferred.' }),
+          H('2026-05-26', '2026-05-29', 'إجازة عيد الأضحى (القطاع الخاص)', 'Eid al-Adha holiday (private sector)', 'eid', OKAZ_ADHA,
+            { confidence: 'medium', note: 'From 9 Dhul-Hijjah, 4 days.' })
+        ]
+      },
+
+      '1448': {
+        label: 'العام الدراسي 1448هـ — 2026-2027 (فصلان دراسيان)',
+        labelEn: 'Academic year 1448 AH — 2026-2027 (two semesters)',
+        semesters: 2,
+        source: MOE_CAL,
+        staffReturn: [
+          { date: '2026-08-11', ar: 'عودة الإداريين والمشرفين', en: 'Admin staff & supervisors return', source: MOE_CAL },
+          { date: '2026-08-16', ar: 'عودة المعلمين', en: 'Teachers return', source: MOE_CAL }
+        ],
+        terms: [
+          { start: '2026-08-23', end: '2027-01-07', label: 'الفصل الدراسي الأول', labelEn: 'Semester 1', source: MOE_CAL, confidence: 'high', note: 'Mid-year break starts Fri 2027-01-08; Thu 2027-01-07 is an extra holiday in most regions, so last class day there is Wed 2027-01-06.' },
+          { start: '2027-01-17', end: '2027-06-24', label: 'الفصل الدراسي الثاني', labelEn: 'Semester 2', source: MOE_CAL, confidence: 'high' }
+        ],
+        regionalNote: 'Extra holidays differ by region. Makkah, Madinah, Jeddah, Taif: only 2026-10-25. Taif started 2026-08-30.',
+        holidays: [
+          H('2026-09-23', '2026-09-26', 'إجازة اليوم الوطني', 'National Day holiday', 'school', AJEL_1448, { confidence: 'high', tag: 'national', note: '12–15 Rabi II 1448 (4 days).' }),
+          H('2026-10-25', '2026-10-25', 'إجازة إضافية', 'Additional holiday', 'school', OKAZ_1448X, { confidence: 'high', regions: 'all' }),
+          H('2026-11-20', '2026-11-28', 'إجازة الخريف', 'Autumn break', 'school', AJEL_1448, { confidence: 'high', note: '10–18 Jumada II 1448.' }),
+          H('2026-11-29', '2026-11-29', 'إجازة إضافية', 'Additional holiday', 'school', OKAZ_1448X, { confidence: 'high', regions: 'most (not Makkah/Madinah/Jeddah/Taif)' }),
+          H('2027-01-07', '2027-01-07', 'إجازة إضافية', 'Additional holiday', 'school', SABQ_1448, { confidence: 'high', regions: 'most (not Makkah/Madinah/Jeddah/Taif)' }),
+          H('2027-01-08', '2027-01-16', 'إجازة منتصف العام الدراسي', 'Mid-year break', 'school', AJEL_1448, { confidence: 'high', note: '30 Rajab – 8 Shaban 1448.' }),
+          H('2027-02-19', '2027-02-22', 'إجازة يوم التأسيس', 'Founding Day holiday', 'school', AJEL_1448, { confidence: 'high', tag: 'founding', note: '12–15 Ramadan 1448.' }),
+          H('2027-02-26', '2027-03-13', 'إجازة عيد الفطر (المدارس)', 'Eid al-Fitr break (schools)', 'school', AJEL_EID_1448, { confidence: 'high', note: '19 Ramadan – 5 Shawwal 1448 (16 days); includes Flag Day 11 Mar.' }),
+          H('2027-04-11', '2027-04-11', 'إجازة إضافية', 'Additional holiday', 'school', OKAZ_1448X, { confidence: 'high', regions: 'most (not Makkah/Madinah/Jeddah/Taif)' }),
+          H('2027-05-07', '2027-05-22', 'إجازة عيد الأضحى (المدارس)', 'Eid al-Adha break (schools)', 'school', AJEL_EID_1448, { confidence: 'high', note: '1–16 Dhul-Hijjah 1448 (16 days). One page FAQ says ends 15 DhH.' }),
+          H('2027-06-25', '2027-08-21', 'إجازة نهاية العام الدراسي', 'End-of-year (summer) break', 'school', MOE_CAL, { confidence: 'high', note: 'Last day Thu 2027-06-24 (19 Muharram 1449); 1449 starts 2027-08-22.' })
+          /* Government Eid 1448 not yet announced → engine uses eidRules fallback. */
+        ]
+      },
+
+      '1449': {
+        label: 'العام الدراسي 1449هـ — 2027-2028',
+        labelEn: 'Academic year 1449 AH — 2027-2028 (only start announced)',
+        semesters: 2,
+        source: MOE_CAL,
+        partial: true,
+        staffReturn: [
+          { date: '2027-08-10', ar: 'عودة الإداريين والمشرفين', en: 'Admin staff & supervisors return', source: MOE_CAL },
+          { date: '2027-08-15', ar: 'عودة المعلمين', en: 'Teachers return', source: MOE_CAL }
+        ],
+        terms: [
+          { start: '2027-08-22', end: null, label: 'بداية العام الدراسي', labelEn: 'School year starts', source: MOE_CAL, confidence: 'high', note: '20 Rabi I 1449. Holidays not yet published in detail.' }
+        ],
+        holidays: []
+      },
+
+      '1450': {
+        label: 'العام الدراسي 1450هـ — 2028-2029',
+        labelEn: 'Academic year 1450 AH (start only, per 4-year roadmap)',
+        partial: true,
+        terms: [
+          { start: '2028-08-20', end: null, label: 'بداية العام الدراسي', labelEn: 'School year starts', source: GULF_2SEM, confidence: 'medium', note: '29 Rabi I 1450 per roadmap; Gregorian computed from Umm al-Qura. Includes a dedicated spring break (dates not given).' }
+        ],
+        holidays: []
+      }
+    },
+
+    /* ---------------- Fallback rules (years without data) ---------------- */
+    eidRules: {
+      /* Government / civil-service sector (exec. regs of the Civil Service HR system, art. 127; art. 128: a single
+         working day between two holidays also becomes a holiday). 1447 check: Fitr 25 Ram=Sat 14 Mar → extended back to
+         Fri 13 Mar … 5 Shawwal Tue 24 Mar ✔; Adha 5 DhH=Fri 22 May … 15 DhH Mon 1 Jun ✔. */
+      fitr: { fromHijri: [9, 25], toHijri: [10, 5], extendToAdjacentWeekend: true, ar: 'إجازة عيد الفطر', en: 'Eid al-Fitr holiday', sector: 'government', source: CAPSULAA, confidence: 'medium' },
+      adha: { fromHijri: [12, 5], toHijri: [12, 15], extendToAdjacentWeekend: true, ar: 'إجازة عيد الأضحى', en: 'Eid al-Adha holiday', sector: 'government', source: CAPSULAA, confidence: 'medium' },
+      privateSector: {
+        fitr: { fromHijri: [9, 30], days: 4, note: 'Starts day after 29 Ramadan (i.e. 30 Ramadan or 1 Shawwal); Labour Law exec. regs art. 24.', source: GULF_FITR_PVT },
+        adha: { fromHijri: [12, 9], days: 4, note: 'Starts Day of Arafah.', source: OKAZ_ADHA },
+        nationalDay: 1, foundingDay: 1
+      }
+    },
+
+    /* Optional fallback for school breaks in years with no data (approximate pattern of 1447/1448). */
+    schoolRules: {
+      note: 'Approximation only — use when schoolCalendars has nothing for a date. Show as "تقديري / estimated".',
+      eidFitrBreak: { fromHijri: [9, 19], toHijri: [10, 5], snapToWeekend: true },
+      eidAdhaBreak: { fromHijri: [12, 1], toHijri: [12, 16], snapToWeekend: true },
+      summerBreak: { from: 'day after last Thursday of June', to: 'Saturday before ~3rd-4th Sunday of August' }
+    },
+
+    /* ---------------- Salary (government) ---------------- */
+    salary: {
+      day: 27,
+      rule: 'Gregorian 27th. If Friday → Thursday 26th; if Saturday → Sunday 28th. Ministry of Finance annual schedule can override (e.g. holidays).',
+      ar: 'رواتب الموظفين', en: 'Government salaries',
+      source: AJEL_SALARY,
+      officialSchedule: MOF_PAYROLL,
+      confidence: 'high',
+      /* Exceptions from the MoF schedule (YYYY-MM → ISO date) */
+      overrides: {
+        '2026-05': { date: '2026-05-24', note: '27 May 2026 = Eid al-Adha (10 DhH); paid Sun 24 May. Ref PDF agrees.', source: AJEL_SALARY }
+      },
+      schedule2026: ['2026-01-27', '2026-02-26', '2026-03-26', '2026-04-27', '2026-05-24', '2026-06-28', '2026-07-27', '2026-08-27', '2026-09-27', '2026-10-27', '2026-11-26', '2026-12-27']
+    },
+
+    /* ---------------- Fixed Gregorian national days ---------------- */
+    fixed: [
+      { month: 2, day: 22, key: 'founding', ar: 'يوم التأسيس', en: 'Founding Day', holiday: true, since: 2022,
+        note: 'Royal order Jan 2022; official public holiday (public & private).', source: FOUNDING_BALADY, source2: FOUNDING_TAD },
+      { month: 3, day: 11, key: 'flag', ar: 'يوم العلم', en: 'Flag Day', holiday: false, since: 2023,
+        note: 'Royal order 1 Mar 2023; commemorative day, not a public holiday.', source: FLAG_MOE, source2: FLAG_HB },
+      { month: 9, day: 23, key: 'national', ar: 'اليوم الوطني', en: 'National Day', holiday: true,
+        note: 'Official public holiday (1 day; schools sometimes get a longer break, e.g. 4 days in 1448).', source: MOE_CAL }
+    ],
+
+    /* ---------------- Hijri events (labels) ---------------- */
+    hijriEvents: [
+      { hm: 1, hd: 1, key: 'hijriNewYear', ar: 'رأس السنة الهجرية', en: 'Islamic New Year' },
+      { hm: 1, hd: 10, key: 'ashura', ar: 'يوم عاشوراء', en: 'Ashura' },
+      { hm: 9, hd: 1, key: 'ramadanStart', ar: 'بداية شهر رمضان', en: 'Start of Ramadan' },
+      { hm: 10, hd: 1, key: 'eidFitr', ar: 'عيد الفطر', en: 'Eid al-Fitr' },
+      { hm: 12, hd: 8, key: 'tarwiyah', ar: 'يوم التروية', en: 'Day of Tarwiyah (Hajj begins)' },
+      { hm: 12, hd: 9, key: 'arafah', ar: 'يوم عرفة', en: 'Day of Arafah' },
+      { hm: 12, hd: 10, key: 'eidAdha', ar: 'عيد الأضحى', en: 'Eid al-Adha' },
+      { hm: 12, hd: 11, key: 'tashreeq1', ar: 'أول أيام التشريق', en: '1st Day of Tashreeq' },
+      { hm: 12, hd: 12, key: 'tashreeq2', ar: 'ثاني أيام التشريق', en: '2nd Day of Tashreeq' },
+      { hm: 12, hd: 13, key: 'tashreeq3', ar: 'ثالث أيام التشريق', en: '3rd Day of Tashreeq (Hajj ends)' }
+    ]
+  };
+
+  if (typeof window !== 'undefined') window.CAL_DATA = CAL_DATA;
+  if (typeof module !== 'undefined' && module.exports) module.exports = CAL_DATA;
+})();
+
+</script>
+<script>
+(function(){
+'use strict';
+/* ========================= CONFIG ========================= */
+const APP_INFO = {
+  version: '1.0',
+  original:  { nameAr:'أ. خالد الرفاعي', nameEn:'Khalid Refaei', email:'', site:'https://sites.google.com/site/mrk2sa/RefaeiCalender', x:'https://x.com/KhalidRefaei' },
+  developer: { nameAr:'عمر العمار', nameEn:'Omar Alammar', linkedin:'https://www.linkedin.com/in/omar-alammar', email:'' }
+};
+const LS_SET = 'hgcal.settings.v1', LS_NOTES = 'hgcal.notes.v1', LS_REM = 'hgcal.reminders.v1', LS_INST = 'hgcal.install.v1';
+const DEFAULTS = {
+  mode:'hijri', lang:'ar', numH:'arab', numG:'latn', hNames:'ar', gNames:'ar', weekStart:0,
+  layers:{ weekend:true, salary:true, school:true, eid:true, national:true, seasons:true, events:true },
+  salaryDay:27, monthOffsets:{}, theme:'auto', title:'', oneYear:true
+};
+const E = window.CalEngine;
+const DATA = window.CAL_DATA || null;
+const DAYMS = 86400000;
+
+/* ========================= I18N ========================= */
+const T = {
+  ar:{ hijriCal:'التقويم الهجري', gregCal:'التقويم الميلادي', hSuf:'هـ', gSuf:'م', hijri:'هجري', greg:'ميلادي', today:'اليوم',
+    next:'السنة التالية', prev:'السنة السابقة', settings:'الإعدادات', print:'طباعة', close:'إغلاق',
+    lang:'اللغة', display:'العرض', mode:'نوع التقويم', modeH:'سنة هجرية', modeG:'سنة ميلادية', theme:'المظهر', light:'فاتح', dark:'داكن', auto:'تلقائي',
+    title:'عنوان مخصص', titlePh:'فارغ = العنوان الافتراضي', numerals:'الأرقام', numH:'أرقام التاريخ الهجري', numG:'أرقام التاريخ الميلادي', arab:'٠١٢ هندية', latn:'012 عربية (غربية)',
+    mnames:'أسماء الشهور', hStyle:'الشهور الهجرية', gStyle:'الشهور الميلادية', std:'قياسية', alt:'بديلة', gAr:'يناير، فبراير', gLev:'كانون الثاني (شامية)', gMag:'جانفي (مغاربية)', gEn:'English',
+    week:'بداية الأسبوع', sun:'الأحد', sat:'السبت', mon:'الاثنين',
+    layers:'الطبقات', weekend:'إجازة نهاية الأسبوع', salary:'رواتب الموظفين', school:'إجازات المدارس', eid:'إجازات الأعياد', national:'المناسبات الوطنية', seasons:'الفصول', events:'المناسبات',
+    salaryDay:'يوم صرف الرواتب', salaryHint:'إن وافق الجمعة فالخميس، والسبت فالأحد',
+    adjust:'ضبط الشهور', adjustHint:'لتصحيح بداية الشهر حسب رؤية الهلال (±٢ يوم). الشهور التالية تتبعه، ويبقى طول الشهر ٢٩ أو ٣٠ يومًا.', reset:'إعادة ضبط', resetAll:'استعادة جميع الإعدادات الافتراضية', confirmReset:'استعادة جميع الإعدادات الافتراضية؟ (لن تُحذف الملاحظات)',
+    about:'عن التطبيق', appName:'التقويم الهجري والميلادي', version:'الإصدار', method:'طريقة الحساب', methodV:'تقويم أم القرى الرسمي (Umm al-Qura) عبر واجهة Intl في المتصفح',
+    noUQ:'تنبيه: المتصفح لا يدعم تقويم أم القرى، ويُستخدم حساب تقريبي.',
+    seasonsM:'الفصول', seasonsV:'خوارزمية Meeus الفلكية للاعتدالين والانقلابين (توقيت الرياض)', sources:'مصادر البيانات', updated:'آخر تحديث للبيانات', noData:'لا تتوفر بيانات منسقة — تُستخدم القواعد الافتراضية.',
+    original:'التصميم الأصلي', developer:'مصمم التطبيق', site:'الموقع', email:'البريد', xacc:'حساب X', linkedin:'لينكدإن LinkedIn',
+    credit:'مستوحى من تصميم أ. خالد الرفاعي', note:'ملاحظة', notePh:'أضف ملاحظة لهذا اليوم…', save:'حفظ', del:'حذف',
+    summer:'فصل الصيف', autumn:'فصل الخريف', winter:'فصل الشتاء', spring:'فصل الربيع', seasonStart:'بداية الفصل',
+    founding:'يوم التأسيس السعودي', flag:'يوم العلم السعودي', nationalDay:'اليوم الوطني السعودي', salaryDays:'رواتب الموظفين',
+    lgWeekend:'إجازة نهاية الأسبوع', lgNational:'اليوم الوطني السعودي', lgFounding:'يوم التأسيس السعودي', lgFlag:'يوم العلم السعودي', lgSchool:'إجازات المدارس', lgEid:'إجازات الأعياد', lgSalary:'رواتب الموظفين',
+    monthEvents:'مناسبات الشهر', noEvents:'لا توجد مناسبات', startsOn:'يبدأ', engineErr:'تعذّر تحميل محرك التقويم (engine.js).', months:'الشهور',
+    upcoming:'القادم', upTitle:'المناسبات القادمة', fAll:'الكل', fHol:'الإجازات', fSchool:'الدراسة', fOcc:'المناسبات', fSal:'الرواتب', fNote:'ملاحظاتي',
+    until:'حتى', left:'المتبقي', ongoing:'جارية الآن', now:'الآن', nothingUp:'لا يوجد شيء قادم', noNotes:'لا توجد ملاحظات قادمة — اضغط على أي يوم لإضافة ملاحظة.',
+    upHint:'اضغط على أي عنصر للانتقال إلى يومه في التقويم. ملاحظاتك وتنبيهاتك تظهر هنا أيضًا.', themeL:'الوضع الليلي / النهاري',
+    fMine:'ملاحظاتي وتنبيهاتي', oneYear:'السنة الحالية فقط', oneYearS:'سنة واحدة', agenda:'الأجندة', agTitle:'أجندة الأشهر المحددة', agHint:'لتحديد الأشهر: اضغط على اسم الشهر، أو اسحب بالماوس على عدة أشهر، أو Shift/Ctrl للإضافة، أو اضغط على عمود السنة لتحديد السنة كاملة. Esc يلغي التحديد.', agNoSel:'لم تحدد أشهرًا — هذه أجندة الشهر الحالي.', clearSel:'إلغاء التحديد', agYear:'السنة كاملة', agMonth:'هذا الشهر',
+    addNote:'إضافة ملاحظة', editNote:'تعديل الملاحظة', addRem:'إضافة تنبيه', remWhen:'متى تريد التنبيه؟', b0:'في نفس اليوم', b1:'قبل يوم', b3:'قبل ٣ أيام', b7:'قبل أسبوع', b30:'قبل شهر', bc:'مخصص', daysBefore:'يوم قبله', at:'الساعة', remText:'نص التنبيه', remSaved:'تم حفظ التنبيه', remDel:'حذف التنبيه', reminders:'التنبيهات', remNote:'تظهر التنبيهات داخل التقويم عند حلول موعدها إذا كان مفتوحًا، وإن فاتت تظهر عند فتحه في المرة القادمة، وتُدرج دائمًا في قائمة «القادم». أما الإشعارات خارج الصفحة فتعتمد على سماح المتصفح بها.', remDue:'تنبيه', remMissed:'تنبيه فائت', ok:'تم', curMonth:'الشهر الحالي', remBefore:'قبل', remSame:'في نفس اليوم', fromD:'من', instPlat:'خطوات التثبيت لجهازك:', selMonth:'تحديد الشهر', remOn:'يوجد تنبيه',
+    instTitle:'ثبّت التقويم كتطبيق', instSub:'افتحه بضغطة من سطح المكتب أو الشاشة الرئيسية، مثل أي تطبيق.', instLater:'لاحقًا', instNever:'لا تُظهرها مرة أخرى', install:'تثبيت التطبيق',
+    instIOS:['افتح رابط التقويم في متصفح Safari.','اضغط زر المشاركة (المربع مع السهم ⬆︎).','اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».'],
+    instAnd:['افتح رابط التقويم في متصفح Chrome.','اضغط القائمة ⋮ أعلى الشاشة.','اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».'],
+    instDesk:['افتح رابط التقويم في متصفح Chrome أو Edge.','في Chrome: القائمة ⋮ ← «حفظ ومشاركة» ← «إنشاء اختصار…» وفعّل «فتح كنافذة» ثم «إنشاء».','في Edge: القائمة … ← «التطبيقات» ← «تثبيت هذا الموقع كتطبيق».','سيظهر التقويم على سطح المكتب ويفتح في نافذة مستقلة كأي تطبيق.'],
+    instClaudeApp:'إذا كنت داخل تطبيق Claude على الجوال: انسخ رابط الصفحة وافتحه في المتصفح أولًا.'
+  },
+  en:{ hijriCal:'Hijri Calendar', gregCal:'Gregorian Calendar', hSuf:' AH', gSuf:'', hijri:'Hijri', greg:'Gregorian', today:'Today',
+    next:'Next year', prev:'Previous year', settings:'Settings', print:'Print', close:'Close',
+    lang:'Language', display:'Display', mode:'Calendar type', modeH:'Hijri year', modeG:'Gregorian year', theme:'Theme', light:'Light', dark:'Dark', auto:'Auto',
+    title:'Custom title', titlePh:'Empty = default title', numerals:'Numerals', numH:'Hijri date digits', numG:'Gregorian date digits', arab:'٠١٢ Arabic-Indic', latn:'012 Western',
+    mnames:'Month names', hStyle:'Hijri months', gStyle:'Gregorian months', std:'Standard', alt:'Alternate', gAr:'Arabic (يناير)', gLev:'Levantine (كانون)', gMag:'Maghrebi (جانفي)', gEn:'English',
+    week:'Week starts on', sun:'Sunday', sat:'Saturday', mon:'Monday',
+    layers:'Layers', weekend:'Weekend', salary:'Salary days', school:'School holidays', eid:'Eid holidays', national:'National days', seasons:'Seasons', events:'Events',
+    salaryDay:'Salary day', salaryHint:'Friday → Thursday, Saturday → Sunday',
+    adjust:'Month adjustment', adjustHint:'Correct a month start for moon sighting (±2 days). Later months follow; months stay 29 or 30 days.', reset:'Reset', resetAll:'Restore all defaults', confirmReset:'Restore all default settings? (notes are kept)',
+    about:'About', appName:'Hijri & Gregorian Calendar', version:'Version', method:'Calculation', methodV:'Umm al-Qura calendar via Intl islamic-umalqura',
+    noUQ:'Warning: this browser lacks Umm al-Qura support; an approximation is used.',
+    seasonsM:'Seasons', seasonsV:'Meeus astronomical algorithm for equinoxes & solstices (Riyadh time)', sources:'Data sources', updated:'Data last updated', noData:'No curated data available — rule-based defaults are used.',
+    original:'Original design', developer:'App designer', site:'Website', email:'Email', xacc:'X account', linkedin:'LinkedIn',
+    credit:'Inspired by the design of Khalid Refaei', note:'Note', notePh:'Add a note for this day…', save:'Save', del:'Delete',
+    summer:'Summer', autumn:'Autumn', winter:'Winter', spring:'Spring', seasonStart:'Season begins',
+    founding:'Saudi Founding Day', flag:'Saudi Flag Day', nationalDay:'Saudi National Day', salaryDays:'Salary day',
+    lgWeekend:'Weekend', lgNational:'Saudi National Day', lgFounding:'Saudi Founding Day', lgFlag:'Saudi Flag Day', lgSchool:'School Holidays', lgEid:'Eid Holidays', lgSalary:'Salary Days',
+    monthEvents:'This month', noEvents:'No events', startsOn:'starts', engineErr:'Could not load the calendar engine (engine.js).', months:'Months',
+    upcoming:'Upcoming', upTitle:'Coming up', fAll:'All', fHol:'Holidays', fSchool:'School', fOcc:'Occasions', fSal:'Salaries', fNote:'My notes',
+    until:'until', left:'left', ongoing:'Happening now', now:'Now', nothingUp:'Nothing coming up', noNotes:'No upcoming notes — tap any day to add one.',
+    upHint:'Tap an item to jump to its day. Your notes and reminders show up here too.', themeL:'Dark / light mode',
+    fMine:'My notes & reminders', oneYear:'Current year only', oneYearS:'One year', agenda:'Agenda', agTitle:'Agenda for selected months', agHint:'To select months: click a month name, drag over several, use Shift/Ctrl to add, or click the year column for the whole year. Esc clears.', agNoSel:'No months selected — showing the current month.', clearSel:'Clear selection', agYear:'Whole year', agMonth:'This month',
+    addNote:'Add note', editNote:'Edit note', addRem:'Add reminder', remWhen:'When should it remind you?', b0:'Same day', b1:'1 day before', b3:'3 days before', b7:'1 week before', b30:'1 month before', bc:'Custom', daysBefore:'days before', at:'at', remText:'Reminder text', remSaved:'Reminder saved', remDel:'Delete reminder', reminders:'Reminders', remNote:'Reminders pop up inside the calendar when they are due if it is open; missed ones show the next time you open it, and they are always listed in Upcoming. System notifications outside the page depend on your browser allowing them.', remDue:'Reminder', remMissed:'Missed reminder', ok:'OK', curMonth:'Current month', remBefore:'before', remSame:'same day', fromD:'from', instPlat:'Steps for your device:', selMonth:'Select month', remOn:'Has a reminder',
+    instTitle:'Install the calendar as an app', instSub:'Open it with one tap from your desktop or home screen, like any app.', instLater:'Later', instNever:"Don't show again", install:'Install app',
+    instIOS:['Open the calendar link in Safari.','Tap Share (the square with the arrow ⬆︎).','Choose “Add to Home Screen”, then “Add”.'],
+    instAnd:['Open the calendar link in Chrome.','Tap the ⋮ menu.','Choose “Add to Home screen” or “Install app”.'],
+    instDesk:['Open the calendar link in Chrome or Edge.','Chrome: ⋮ menu → “Save and share” → “Create shortcut…”, tick “Open as window”, then “Create”.','Edge: … menu → “Apps” → “Install this site as an app”.','The calendar then appears on your desktop and opens in its own window, like any app.'],
+    instClaudeApp:'Inside the Claude mobile app? Copy the page link and open it in your browser first.'
+  }
+};
+
+/* ========================= STATE ========================= */
+function loadJSON(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : d; }catch(e){ return d; } }
+function saveJSON(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function freshDefaults(){ return JSON.parse(JSON.stringify(DEFAULTS)); }
+let S = Object.assign(freshDefaults(), loadJSON(LS_SET, {}));
+S.layers = Object.assign({}, DEFAULTS.layers, S.layers || {});
+S.monthOffsets = S.monthOffsets || {};
+let NOTES = loadJSON(LS_NOTES, {});
+let REMS = (function(){ const r = loadJSON(LS_REM, []); return Array.isArray(r) ? r : []; })();
+const saveRems = () => saveJSON(LS_REM, REMS);
+const t = k => (T[S.lang] && k in T[S.lang]) ? T[S.lang][k] : (k in T.ar ? T.ar[k] : k);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+if (!E || !E.buildYear){ document.getElementById('desk').innerHTML = document.getElementById('mob').innerHTML = '<div class="err">'+esc(t('engineErr'))+'</div>'; return; }
+
+const NM = E.names;
+const WD_SHORT = { ar:['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'], en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] };
+function hName(m){ const h = NM.h; if (S.lang==='en') return h.en[m-1]; return (S.hNames==='arAlt' && h.arAlt ? h.arAlt : h.ar)[m-1]; }
+// short=true → compact English (Jun) for the label column; else long (June)
+function gName(m, short){
+  const g = NM.g;
+  const st = S.lang==='en' ? 'en' : S.gNames;
+  if (st==='en') return (short ? g.en : (g.enLong || g.en))[m-1];
+  return (g[st] || g.ar)[m-1];
+}
+const wdName = w => NM.wd[S.lang][w];
+const dig = (n, style) => E.digits(n, style);
+const fH = n => dig(n, S.numH), fG = n => dig(n, S.numG);
+const fP = n => S.mode==='hijri' ? fH(n) : fG(n);
+const fSec = n => S.mode==='hijri' ? fG(n) : fH(n);
+const styP = () => S.mode==='hijri' ? S.numH : S.numG;
+const stySec = () => S.mode==='hijri' ? S.numG : S.numH;
+
+const TODAY = E.today();
+const hOf = iso => E.hijriOf(iso, { monthOffsets:S.monthOffsets });
+let yearH = hOf(TODAY).hy, yearG = +TODAY.slice(0,4);
+
+/* ========================= HASH ========================= */
+function readHash(){
+  const m = /^#([hg])(\d{3,4})$/.exec(location.hash);
+  if (!m) return false;
+  const y = +m[2];
+  if (m[1]==='h' && y>=1300 && y<=1600){ S.mode='hijri'; yearH=y; return true; }
+  if (m[1]==='g' && y>=1900 && y<=2200){ S.mode='gregorian'; yearG=y; return true; }
+  return false;
+}
+function writeHash(){ const h = S.mode==='hijri' ? '#h'+yearH : '#g'+yearG; if (location.hash!==h) history.replaceState(null,'',h); }
+readHash();
+
+/* ========================= BUILD (multi-year cache) ========================= */
+let DAYIDX = {};
+const CACHE = {};
+const MINY = () => S.mode==='hijri' ? 1350 : 1932, MAXY = () => S.mode==='hijri' ? 1500 : 2077;
+function engineOpts(mode){ const o = { mode, monthOffsets:S.monthOffsets, salaryDay:+S.salaryDay||27, weekend:[5,6] }; if (DATA) o.data = DATA; return o; }
+function getYear(y, mode){
+  mode = mode || S.mode;
+  const k = mode+':'+y;
+  if (!CACHE[k]){
+    CACHE[k] = E.buildYear(y, engineOpts(mode));
+    if (mode===S.mode) CACHE[k].months.forEach(M => M.days.forEach(d => { DAYIDX[d.iso] = d; }));
+  }
+  return CACHE[k];
+}
+function clearCache(){ Object.keys(CACHE).forEach(k => delete CACHE[k]); DAYIDX = {}; }
+const curYear = () => S.mode==='hijri' ? yearH : yearG;
+function setCurYear(y){ if (S.mode==='hijri') yearH = y; else yearG = y; }
+function yearOfIso(iso){ return S.mode==='hijri' ? hOf(iso).hy : +iso.slice(0,4); }
+const LAYER_OF = { weekend:'weekend', salary:'salary', school:'school', eid:'eid', national:'national', founding:'national', flag:'national' };
+const TAG_ORDER = ['national','founding','flag','salary','weekend','eid','school']; // engine's day.tag priority
+const layerOn = tg => !LAYER_OF[tg] || S.layers[LAYER_OF[tg]];
+function visibleTags(d){ return (d.tags||[]).filter(tg => tg!=='today' && layerOn(tg)); }
+function paintTag(d){
+  if (d.tag && layerOn(d.tag)) return d.tag;
+  const v = visibleTags(d);
+  for (const o of TAG_ORDER) if (v.includes(o)) return o;
+  return null;
+}
+function visibleEvents(d){
+  if (!S.layers.events) return [];
+  return (d.events||[]).filter(e => layerOn(e.key) && !(e.key==='salary' && !S.layers.salary));
+}
+const isToday = d => d.iso===TODAY;
+const mkey = (y, mi) => y*12 + mi;
+function todayMonthKey(){ if (S.mode==='hijri'){ const h = hOf(TODAY); return mkey(h.hy, h.hm-1); } return mkey(+TODAY.slice(0,4), +TODAY.slice(5,7)-1); }
+let SEL = new Set(), SEL_ANCHOR = null;
+const remsOf = iso => REMS.filter(r => r.iso===iso);
+const isWeekendWd = w => w===5 || w===6;
+function offsetOf(M){ return ((M.startWeekday - S.weekStart) % 7 + 7) % 7; }
+function spanParity(M, sp){ if (sp.parity===0 || sp.parity===1) return sp.parity; const d = M.days.find(x => x.sm===sp.month && x.sy===sp.year); return d ? d.secParity : 0; }
+function spanLabel(sp){ return sp.cal==='g' ? gName(sp.month,true)+' ('+fG(sp.month)+') '+fG(sp.year) : hName(sp.month)+' ('+fH(sp.month)+') '+fH(sp.year); }
+function monthName(M){ return S.mode==='hijri' ? hName(M.index) : gName(M.index); }
+function hijriStr(d){ return fH(d.hd)+' '+hName(d.hm)+' '+fH(d.hy)+t('hSuf'); }
+function gregStr(d){ return fG(d.gd)+' '+gName(d.gm)+' '+fG(d.gy)+t('gSuf'); }
+function isoGregStr(iso){ const [y,m,dd] = iso.split('-').map(Number); return fG(dd)+' '+gName(m)+' '+fG(y); }
+const baseTitle = () => (S.title||'').trim() || (S.mode==='hijri' ? t('hijriCal') : t('gregCal'));
+const yearStr = y => S.mode==='hijri' ? fH(y)+t('hSuf') : fG(y)+t('gSuf');
+function titleMain(){ return baseTitle()+' '+yearStr(curYear()); }
+function labelOf(y){ const f = S.mode==='hijri' ? fG : fH; const sep = S.lang==='ar' ? '\u200F-\u200F' : '\u200E-\u200E'; return String(getYear(y).label||'').split('-').map(p => /^\d+$/.test(p) ? f(+p) : p).join(sep); }
+const subLabel = () => labelOf(curYear());
+function dayAria(d){ return wdName(d.weekday)+' '+(S.mode==='hijri' ? hijriStr(d)+' — '+gregStr(d) : gregStr(d)+' — '+hijriStr(d)); }
+const evName = e => S.lang==='en' ? e.en : e.ar;
+
+/* ========================= ICONS ========================= */
+const ICON = {
+  gear:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  print:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>',
+  cal:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  moon:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+  sun:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>',
+  bell:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+  list:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg>',
+  li:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>'
+};
+const BELL_D = () => ICON.bell.replace('class="ico"','class="rm"'), BELL_M = () => ICON.bell.replace('class="ico"','class="rmi"');
+const isDark = () => document.documentElement.getAttribute('data-theme')==='dark';
+const themeIcon = () => isDark() ? ICON.sun : ICON.moon;
+const arrNext = () => S.lang==='ar' ? '◀' : '▶';
+const arrPrev = () => S.lang==='ar' ? '▶' : '◀';
+function legendItems(){
+  return [['var(--weekend)',t('lgWeekend')],['var(--national)',t('lgNational')],['var(--founding)',t('lgFounding')],['var(--flag)',t('lgFlag')],
+    ['var(--school)',t('lgSchool')],['var(--eid)',t('lgEid')],['var(--salary)',t('lgSalary')],
+    ['var(--summer)',t('summer')],['var(--autumn)',t('autumn')],['var(--winter)',t('winter')],['var(--spring)',t('spring')]];
+}
+const modeSeg = cls => '<div class="'+cls+'" role="group" aria-label="'+t('mode')+'"><button data-act="modeH" aria-pressed="'+(S.mode==='hijri')+'">'+t('hijri')+'</button><button data-act="modeG" aria-pressed="'+(S.mode==='gregorian')+'">'+t('greg')+'</button></div>';
+function updateTitles(){
+  document.querySelectorAll('.js-tmain').forEach(el => { el.textContent = titleMain(); });
+  document.querySelectorAll('.js-tsub').forEach(el => { el.textContent = subLabel(); });
+  document.title = titleMain();
+  document.querySelectorAll('#desk .yblock').forEach(b => b.classList.toggle('cur', +b.dataset.y===curYear()));
+  writeHash();
+}
+
+/* ========================= DESKTOP (continuous years) ========================= */
+const COLS = 37;
+let DR = { from:0, to:0 };
+const isDesk = () => window.innerWidth >= 1000;
+const stickyH = () => { const s = document.querySelector('#desk .stickytop'); return s ? s.offsetHeight : 0; };
+function yearBlockHTML(y){
+  const tk = todayMonthKey(), ty = Math.floor(tk/12);
+  let h = '<section class="yblock'+(y===curYear()?' cur':'')+'" data-y="'+y+'"><div class="ygrid" style="--cols:'+COLS+'">';
+  h += '<div class="ycol'+(y===ty?' cur':'')+'" style="grid-row:1 / span 12"><button class="ybtn" data-act="selY" data-y="'+y+'" aria-label="'+esc(yearStr(y)+' — '+t('agYear')+' ('+t('agenda')+')')+'" title="'+esc(yearStr(y)+' — '+t('agYear'))+'"><small>'+esc(labelOf(y))+'</small><b>'+esc(yearStr(y))+'</b></button></div>';
+  getYear(y).months.forEach((M, mi) => {
+    const row = mi+1, off = offsetOf(M), k = mkey(y, mi), cur = k===tk, sel = SEL.has(k);
+    const spans = (M.spans||[]).slice(0,3).map(sp => '<span class="p'+spanParity(M,sp)+'">'+esc(spanLabel(sp))+'</span>').join('');
+    h += '<div class="mlabel'+(cur?' cur':'')+(sel?' sel':'')+'" style="grid-row:'+row+'" data-k="'+k+'" role="button" tabindex="0" aria-pressed="'+sel+'" aria-label="'+esc(t('selMonth')+': '+monthName(M)+' '+yearStr(y)+(cur?' — '+t('curMonth'):''))+'"><div class="mname">'+esc(monthName(M))+' ('+fP(M.index)+')</div><div class="mspans">'+spans+'</div></div>';
+    h += '<div class="rowsep'+(cur?' cur':'')+(sel?' sel':'')+'" style="grid-row:'+row+'" data-k="'+k+'"></div>';
+    M.days.forEach((d, i) => {
+      const pt = paintTag(d), bg = pt ? 'b-'+pt : '';
+      const note = NOTES[d.iso], evs = visibleEvents(d), rms = remsOf(d.iso);
+      const ss = S.layers.seasons && d.season ? ' s-'+d.season : '';
+      const tip = dayAria(d) + (evs.length ? ' • '+evs.map(evName).join('، ') : '') + (note ? ' • '+note : '') + (rms.length ? ' • '+t('remOn')+': '+rms.map(r=>r.text).join('، ') : '');
+      h += '<button class="cell'+(isToday(d)?' today':'')+'" style="grid-row:'+row+';grid-column:'+(off+i+3)+'" data-iso="'+d.iso+'" aria-label="'+esc(tip)+'" title="'+esc(tip)+'"'+(isToday(d)?' aria-current="date"':'')+'>'
+         + '<div class="pr '+styP()+' '+bg+'">'+fP(d.d)+'</div>'
+         + '<div class="sc '+stySec()+' p'+d.secParity+' '+bg+'">'+fSec(d.sd)+'</div>'
+         + '<div class="nt">'+(note?esc(note):'')+'</div>'
+         + '<div class="sb'+ss+'"></div>'
+         + (evs.some(e=>e.key!=='salary')?'<i class="ev"></i>':'') + (note?'<i class="nd"></i>':'') + (rms.length?BELL_D():'')
+         + '</button>';
+    });
+  });
+  return h + '</div></section>';
+}
+function renderDesk(keep){
+  const cur = curYear();
+  let rel = null;
+  if (keep){ const b = document.querySelector('#desk .yblock[data-y="'+cur+'"]'); if (b && isDesk()) rel = b.getBoundingClientRect().top; }
+  DR = S.oneYear ? { from:cur, to:cur } : { from: Math.max(MINY(), cur-1), to: Math.min(MAXY(), cur+1) };
+  let h = '<div class="sheetpaper"><div class="stickytop"><header class="dhead"><div class="titlebox">'
+     + '<button class="ttl" data-act="next" aria-label="'+t('next')+'" title="'+t('next')+'"><span class="main js-tmain">'+esc(titleMain())+'</span><span class="sub js-tsub">'+esc(subLabel())+'</span></button>'
+     + '</div><div class="tools">' + modeSeg('seg')
+     + '<button class="tbtn" data-act="today">'+ICON.cal+t('today')+'</button>'
+     + '<label class="tchk" title="'+esc(t('oneYear'))+'"><input type="checkbox" data-opt="oneYear" '+(S.oneYear?'checked':'')+'>'+esc(t('oneYear'))+'</label>'
+     + '<button class="tbtn" data-act="agenda" aria-label="'+esc(t('agenda'))+'" title="'+esc(t('agTitle'))+'">'+ICON.list+t('agenda')+'<span class="bdg js-bdg'+(SEL.size?'':' hide')+'" aria-hidden="true">'+nfmt(SEL.size)+'</span></button>'
+     + '<button class="tbtn" data-act="upcoming" aria-label="'+t('upcoming')+'" title="'+t('upTitle')+'">'+ICON.bell+t('upcoming')+'</button>'
+     + '<button class="tbtn icon js-theme" data-act="theme" aria-label="'+t('themeL')+'" title="'+t('themeL')+'">'+themeIcon()+'</button>'
+     + '<button class="tbtn icon" data-act="print" aria-label="'+t('print')+'" title="'+t('print')+'">'+ICON.print+'</button>'
+     + '<button class="tbtn" data-act="settings" aria-label="'+t('settings')+'">'+ICON.gear+t('settings')+'</button>'
+     + '</div></header>';
+  h += '<div class="ygrid wdrow" style="--cols:'+COLS+'"><div class="corner yc"></div><div class="corner"></div>';
+  for (let c=0;c<COLS;c++){ const w=(S.weekStart+c)%7; h += '<div class="wdh'+(isWeekendWd(w)&&S.layers.weekend?' we':'')+'"><span>'+esc(wdName(w))+'</span></div>'; }
+  h += '</div></div><div id="yblocks">';
+  for (let y=DR.from; y<=DR.to; y++) h += yearBlockHTML(y);
+  h += '</div><div class="legend">'+legendItems().map(([c,l]) => '<span><i style="background:'+c+'"></i>'+esc(l)+'</span>').join('')+'<span class="lgcredit">'+esc(t('credit'))+'</span></div></div>';
+  h += '<div class="dfoot"><span>'+esc(t('credit'))+'</span><span class="noprint">'+esc(t('appName'))+' v'+APP_INFO.version+'</span></div>';
+  document.getElementById('desk').innerHTML = h;
+  if (!isDesk()) return;
+  const b = document.querySelector('#desk .yblock[data-y="'+cur+'"]');
+  if (b){ const top = b.getBoundingClientRect().top + window.scrollY; window.scrollTo(0, top - (rel==null ? stickyH() : rel)); }
+}
+function deskAppend(){ if (DR.to >= MAXY()) return; DR.to++; document.getElementById('yblocks').insertAdjacentHTML('beforeend', yearBlockHTML(DR.to)); }
+function deskPrepend(){
+  if (DR.from <= MINY()) return;
+  const H0 = document.documentElement.scrollHeight, y0 = window.scrollY;
+  DR.from--; document.getElementById('yblocks').insertAdjacentHTML('afterbegin', yearBlockHTML(DR.from));
+  window.scrollTo(0, y0 + document.documentElement.scrollHeight - H0);
+}
+function deskEnsure(y){ while (DR.to < y && DR.to < MAXY()) deskAppend(); while (DR.from > y && DR.from > MINY()) deskPrepend(); }
+let deskBusy = false;
+function onDeskScroll(){
+  if (!isDesk() || deskBusy || S.oneYear) return;
+  deskBusy = true;
+  const vh = window.innerHeight, sy = window.scrollY, H = document.documentElement.scrollHeight;
+  if (H - (sy + vh) < vh * 1.2) deskAppend();
+  if (sy < vh * 0.5) deskPrepend();
+  const probe = stickyH() + (vh - stickyH()) / 3;
+  let vis = null;
+  document.querySelectorAll('#desk .yblock').forEach(b => { const r = b.getBoundingClientRect(); if (r.top <= probe && r.bottom > probe) vis = +b.dataset.y; });
+  if (vis != null && vis !== curYear()){ setCurYear(vis); updateTitles(); syncMobYear(); }
+  deskBusy = false;
+}
+function deskScrollToYear(y, smooth){
+  if (S.oneYear){ if (y !== curYear()){ setCurYear(y); renderDesk(false); updateTitles(); } else window.scrollTo({ top:0, behavior: smooth ? 'smooth' : 'auto' }); return; }
+  deskEnsure(y);
+  const b = document.querySelector('#desk .yblock[data-y="'+y+'"]'); if (!b) return;
+  window.scrollTo({ top: b.getBoundingClientRect().top + window.scrollY - stickyH(), behavior: smooth ? 'smooth' : 'auto' });
+}
+
+/* ========================= MOBILE (continuous months) ========================= */
+let MY = [], curCard = 0, focusIso = TODAY;
+function cardHTML(M, y, mi){
+  const off = offsetOf(M);
+  const wdOrder = [0,1,2,3,4,5,6].map(i => (S.weekStart+i)%7);
+  const spans = (M.spans||[]).slice(0,3).map(sp => '<div class="p'+spanParity(M,sp)+'">'+esc(spanLabel(sp))+'</div>').join('');
+  const cur = mkey(y, mi)===todayMonthKey();
+  let h = '<section class="mcard'+(cur?' curm':'')+'" data-y="'+y+'" data-m="'+mi+'" aria-label="'+esc(monthName(M)+' '+yearStr(y)+(cur?' — '+t('curMonth'):''))+'"><div class="mcin">'
+    + '<div class="mch"><h2>'+esc(monthName(M))+'<small>('+fP(M.index)+') · '+esc(yearStr(y))+'</small>'+(cur?'<span class="curb">'+esc(t('curMonth'))+'</span>':'')+'</h2><div class="spn">'+spans+'</div></div>'
+    + '<div class="mwd" aria-hidden="true">'+wdOrder.map(w=>'<span class="'+(isWeekendWd(w)?'we':'')+'">'+WD_SHORT[S.lang][w]+'</span>').join('')+'</div>'
+    + '<div class="mgrid">';
+  for (let i=0;i<off;i++) h += '<span></span>';
+  const list = [];
+  M.days.forEach(d => {
+    const pt = paintTag(d), bg = pt ? 'b-'+pt : '';
+    const note = NOTES[d.iso], evs = visibleEvents(d);
+    evs.forEach(e => list.push([d, e]));
+    if (note) list.push([d, {ar:note, en:note, note:true}]);
+    const rms = remsOf(d.iso);
+    rms.forEach(r => list.push([d, {ar:'🔔 '+r.text, en:'🔔 '+r.text, note:true}]));
+    const dots = (evs.some(e=>e.key!=='salary')?'<i></i>':'')+(note?'<i class="n"></i>':'');
+    const sdot = S.layers.seasons && d.seasonStart ? '<span class="sbar s-'+d.season+'"></span>' : '';
+    const light = /^(salary|national|founding|flag)$/.test(pt||'');
+    h += '<button class="md '+bg+(isToday(d)?' today':'')+'" data-iso="'+d.iso+'"'+(isToday(d)?' aria-current="date"':'')+' aria-label="'+esc(dayAria(d)+(evs.length?' • '+evs.map(evName).join('، '):'')+(note?' • '+note:'')+(rms.length?' • '+t('remOn'):''))+'">'
+      + '<span class="a '+styP()+'">'+fP(d.d)+'</span><span class="b '+stySec()+(light?'':' p'+d.secParity)+'">'+fSec(d.sd)+'</span>'
+      + sdot + (rms.length?BELL_M():'') + (dots?'<span class="dots">'+dots+'</span>':'') + '</button>';
+  });
+  h += '</div><ul class="mev" aria-label="'+t('monthEvents')+'">'+(list.length ? list.map(([d,e]) =>
+    '<li'+(e.note?' class="nt"':'')+'><span class="dt">'+fP(d.d)+' '+esc(monthName(M))+'</span><span>'+esc(evName(e))+'</span></li>').join('')
+    : '<li style="color:var(--muted)">'+t('noEvents')+'</li>')+'</ul></div></section>';
+  return h;
+}
+const yearCards = y => getYear(y).months.map((M, mi) => cardHTML(M, y, mi)).join('');
+function chipsHTML(){
+  const cm = curCardInfo().m, tk = todayMonthKey(), cy = curYear();
+  return getYear(cy).months.map((M,i)=>'<button class="chip'+(mkey(cy,i)===tk?' curm':'')+'" data-card="'+i+'" aria-current="'+(i===cm)+'">'+esc(monthName(M))+'</button>').join('');
+}
+function curCardInfo(){ const c = document.querySelectorAll('#track .mcard')[curCard]; return c ? { y:+c.dataset.y, m:+c.dataset.m } : { y:curYear(), m:0 }; }
+function renderMob(keepCard){
+  const cur = curYear();
+  let keepM = keepCard ? curCardInfo() : null;
+  if (keepM && keepM.y !== cur) keepM = null;
+  MY = []; if (S.oneYear) MY.push(cur); else for (let y=Math.max(MINY(),cur-1); y<=Math.min(MAXY(),cur+1); y++) MY.push(y);
+  let h = '<header class="mhead"><div class="mrow">'
+    + '<button class="mic js-theme" data-act="theme" aria-label="'+t('themeL')+'">'+themeIcon()+'</button>'
+    + '<button class="mttl" data-act="next" aria-label="'+t('next')+'"><b class="js-tmain">'+esc(titleMain())+'</b><small class="js-tsub">'+esc(subLabel())+'</small></button>'
+    + '<button class="mic" data-act="agenda" aria-label="'+esc(t('agenda'))+'">'+ICON.list+'</button>'
+    + '<button class="mic" data-act="upcoming" aria-label="'+t('upTitle')+'">'+ICON.bell+'</button>'
+    + '</div><div class="mrow2">' + modeSeg('mseg')
+    + '<button class="mtoday" data-act="today">'+t('today')+'</button>'
+    + '<label class="mchk" title="'+esc(t('oneYear'))+'"><input type="checkbox" data-opt="oneYear" '+(S.oneYear?'checked':'')+' aria-label="'+esc(t('oneYear'))+'">'+esc(t('oneYearS'))+'</label>'
+    + '<button class="mic" data-act="settings" aria-label="'+t('settings')+'">'+ICON.gear+'</button>'
+    + '</div></header>';
+  h += '<nav class="chips" aria-label="'+t('months')+'"></nav><div class="track" id="track">' + MY.map(yearCards).join('') + '</div>';
+  h += '<div class="mlegend">'+legendItems().map(([c,l])=>'<span><i style="background:'+c+'"></i>'+esc(l)+'</span>').join('')+'</div>';
+  h += '<footer class="mfoot">'+esc(t('credit'))+' · v'+APP_INFO.version+'</footer>';
+  document.getElementById('mob').innerHTML = h;
+  let m = 0;
+  if (keepM) m = keepM.m;
+  else { getYear(cur); const d = DAYIDX[focusIso]; if (d && yearOfIso(focusIso)===cur) m = (S.mode==='hijri' ? d.hm : d.gm) - 1; }
+  curCard = MY.indexOf(cur)*12 + m;
+  document.querySelector('#mob .chips').innerHTML = chipsHTML();
+  const track = document.getElementById('track');
+  requestAnimationFrame(() => scrollToCard(curCard, false));
+  let to;
+  track.addEventListener('scroll', () => { clearTimeout(to); to = setTimeout(onMobScroll, 90); }, {passive:true});
+}
+function onMobScroll(){
+  const track = document.getElementById('track'); if (!track) return;
+  const w = track.clientWidth || 1;
+  let i = Math.round(Math.abs(track.scrollLeft)/w);
+  const n = track.children.length;
+  if (S.oneYear){ /* single year: no auto-append */ }
+  else if (i < 3 && MY[0] > MINY()){
+    const y = MY[0]-1; MY.unshift(y); track.insertAdjacentHTML('afterbegin', yearCards(y)); i += 12; scrollToCard(i, false);
+  } else if (i > n-4 && MY[MY.length-1] < MAXY()){
+    const y = MY[MY.length-1]+1; MY.push(y); track.insertAdjacentHTML('beforeend', yearCards(y));
+  }
+  if (i !== curCard){ curCard = i; }
+  const info = curCardInfo();
+  if (info.y !== curYear()){ setCurYear(info.y); updateTitles(); document.querySelector('#mob .chips').innerHTML = chipsHTML(); }
+  syncChips();
+}
+function syncMobYear(){ /* desktop scrolled: keep mobile cheap — rebuilt on next render */ }
+function scrollToCard(i, smooth){
+  const track = document.getElementById('track'); if (!track || !track.children[i]) return;
+  const w = track.clientWidth;
+  track.scrollTo({ left: (S.lang==='ar' ? -1 : 1) * i * w, behavior: smooth ? 'smooth' : 'auto' });
+  curCard = i; syncChips();
+}
+function mobGoToMonth(y, m, smooth){
+  const track = document.getElementById('track'); if (!track) return;
+  if (MY.indexOf(y) < 0){ setCurYear(y); renderMob(false); }
+  let idx = MY.indexOf(y)*12 + m;
+  scrollToCard(idx, smooth);
+  if (y !== curYear()){ setCurYear(y); updateTitles(); document.querySelector('#mob .chips').innerHTML = chipsHTML(); }
+}
+function syncChips(){
+  const nav = document.querySelector('.chips'); if (!nav) return;
+  const cm = curCardInfo().m;
+  nav.querySelectorAll('.chip').forEach((c,i)=>{
+    c.setAttribute('aria-current', String(i===cm));
+    if (i===cm){ const nr = nav.getBoundingClientRect(), cr = c.getBoundingClientRect(); nav.scrollBy({left: (cr.left+cr.width/2) - (nr.left+nr.width/2), behavior:'smooth'}); }
+  });
+}
+
+/* ========================= UPCOMING ========================= */
+const upc = document.getElementById('upc');
+let UPC_FILTER = 'all';
+const UP_CAT = { eidHolidayStart:'hol', schoolHolidayStart:'hol', national:'hol', founding:'hol', termStart:'school', termEnd:'school', salary:'sal' };
+const UP_SKIP = { tashreeq1:1, tashreeq2:1, tashreeq3:1 };
+const UP_COLOR = { hol:'var(--eid)', school:'var(--school)', occ:'var(--accent)', sal:'var(--salary)', note:'#e07b00' };
+const isoAdd = (iso, n) => new Date(Date.parse(iso+'T12:00:00Z') + n*DAYMS).toISOString().slice(0,10);
+const diffDays = (a, b) => Math.round((Date.parse(b+'T12:00:00Z') - Date.parse(a+'T12:00:00Z'))/DAYMS);
+function nfmt(n){ return S.lang==='ar' ? dig(n, S.numH) : String(n); }
+function countdown(n){
+  if (S.lang==='en') return n===0 ? 'Today' : n===1 ? 'Tomorrow' : 'in '+n+' days';
+  if (n===0) return 'اليوم'; if (n===1) return 'غدًا'; if (n===2) return 'بعد يومين';
+  return 'بعد '+nfmt(n)+(n<=10 ? ' أيام' : ' يومًا');
+}
+function durTxt(n){
+  if (S.lang==='en') return n===1 ? '1 day' : n+' days';
+  if (n===1) return 'يوم واحد'; if (n===2) return 'يومان';
+  return nfmt(n)+(n<=10 ? ' أيام' : ' يومًا');
+}
+function ensureDays(a, b){
+  const y0 = Math.max(MINY(), yearOfIso(a)), y1 = Math.min(MAXY(), yearOfIso(b));
+  for (let y=y0; y<=y1; y++) getYear(y);
+  return DAYIDX;
+}
+function timeTxt(tm){
+  const p = String(tm||'09:00').split(':'), hh = +p[0]||0, mm = +p[1]||0, st = S.lang==='ar' ? S.numH : 'latn';
+  return dig(hh, st)+':'+(mm<10 ? dig(0, st) : '')+dig(mm, st);
+}
+function beforeTxt(b){
+  if (S.lang==='en') return b===0 ? 'same day' : b===1 ? '1 day before' : b===7 ? '1 week before' : b===30 ? '1 month before' : b+' days before';
+  if (b===0) return t('remSame'); if (b===1) return 'قبل يوم'; if (b===2) return 'قبل يومين'; if (b===7) return 'قبل أسبوع'; if (b===30) return 'قبل شهر';
+  return 'قبل '+nfmt(b)+(b<=10 ? ' أيام' : ' يومًا');
+}
+const remWhenTxt = r => beforeTxt(+r.before||0)+' · '+timeTxt(r.time);
+const remSub = r => t('remDue')+' '+remWhenTxt(r);
+// shared collector: everything between ISO dates a..b (inclusive) using the current mode's day map
+function collect(a, b, opt){
+  opt = opt || {};
+  const DD = ensureDays(isoAdd(a,-60), isoAdd(b,60));
+  const startsRange = d => (d.events||[]).some(e => e.key==='schoolHolidayStart' || e.key==='eidHolidayStart');
+  const rangeEnd = (iso, tags) => { let e = iso; while (true){ const n = DD[isoAdd(e,1)]; if (!n || !tags.some(tg => n.tags.includes(tg)) || startsRange(n)) break; e = n.iso; } return e; };
+  const items = [];
+  const td = DD[a];
+  if (td){ // a holiday already running on the first day
+    [['eid',['eid'],'eidHolidayStart'],['school',['school','eid'],'schoolHolidayStart']].forEach(([tg, tags, key]) => {
+      if (!td.tags.includes(tg) || (td.events||[]).some(e => e.key===key)) return;
+      let s = a; while (true){ const p = DD[isoAdd(s,-1)]; if (!p || !p.tags.includes(tg)) break; s = p.iso; }
+      const sd = DD[s], ev = sd && (sd.events||[]).find(e => e.key===key);
+      const end = rangeEnd(a, tags);
+      const sub = opt.upcoming
+        ? t('ongoing')+' — '+t('until')+' '+shortDate(DD[end])+' · '+t('left')+' '+durTxt(diffDays(a,end)+1)
+        : t('fromD')+' '+shortDate(sd)+' '+t('until')+' '+shortDate(DD[end])+' · '+durTxt(diffDays(s,end)+1);
+      items.push({ iso:a, cat:'hol', title: ev ? evName(ev) : t(tg), sub, ongoing:true });
+    });
+  }
+  for (let iso=a; iso<=b; iso=isoAdd(iso,1)){
+    const d = DD[iso];
+    if (d) (d.events||[]).forEach(e => {
+      if (UP_SKIP[e.key]) return;
+      const cat = UP_CAT[e.key] || 'occ';
+      let sub = '';
+      if (e.key==='eidHolidayStart' || e.key==='schoolHolidayStart'){
+        const end = rangeEnd(iso, e.key==='eidHolidayStart' ? ['eid'] : ['school','eid']);
+        sub = t('until')+' '+shortDate(DD[end])+' · '+durTxt(diffDays(iso,end)+1);
+      }
+      items.push({ iso, cat, title: evName(e), sub });
+    });
+    if (NOTES[iso]) items.push({ iso, cat:'note', title: NOTES[iso], sub:'' });
+  }
+  REMS.forEach(r => { if (r.iso >= a && r.iso <= b) items.push({ iso:r.iso, cat:'note', title:'🔔 '+r.text, sub:remSub(r) }); });
+  sortItems(items);
+  return { items, DD };
+}
+function sortItems(items){ items.sort((a,b) => a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : (b.ongoing?1:0)-(a.ongoing?1:0)); }
+function collectUpcoming(){
+  const horizon = isoAdd(TODAY, 400);
+  const r = collect(TODAY, horizon, { upcoming:true });
+  Object.keys(NOTES).forEach(iso => { if (iso > horizon){ ensureDays(iso, iso); r.items.push({ iso, cat:'note', title:NOTES[iso], sub:'' }); } });
+  REMS.forEach(x => { if (x.iso > horizon){ ensureDays(x.iso, x.iso); r.items.push({ iso:x.iso, cat:'note', title:'🔔 '+x.text, sub:remSub(x) }); } });
+  sortItems(r.items);
+  return r;
+}
+function shortDate(d){ if (!d) return ''; return S.mode==='hijri' ? fH(d.hd)+' '+hName(d.hm) : fG(d.gd)+' '+gName(d.gm); }
+const upFilters = () => [['all',t('fAll')],['hol',t('fHol')],['school',t('fSchool')],['occ',t('fOcc')],['sal',t('fSal')],['note',t('fMine')]];
+function itemHTML(it, DD, agenda){
+  const d = DD[it.iso], n = diffDays(TODAY, it.iso);
+  const main = d ? (S.mode==='hijri' ? hijriStr(d) : gregStr(d)) : it.iso;
+  const sec = d ? (S.mode==='hijri' ? gregStr(d) : hijriStr(d)) : '';
+  const cd = it.ongoing && !agenda ? t('now') : (n >= 0 ? countdown(n) : '');
+  return '<li><button class="upi'+(it.ongoing?' on':'')+'" data-go="'+it.iso+'"><i style="background:'+UP_COLOR[it.cat]+'"></i><span class="tx"><b>'+esc(it.title)+'</b>'
+    + (it.sub?'<span class="sb2">'+esc(it.sub)+'</span>':'')
+    + '<span class="dl">'+(d?esc(wdName(d.weekday))+' ':'')+esc(main)+(sec?' · <span>'+esc(sec)+'</span>':'')+'</span></span>'
+    + '<span class="cd'+(n>=0&&n<=7?' soon':'')+'">'+esc(cd)+'</span></button></li>';
+}
+function renderUpcoming(){
+  const { items, DD } = collectUpcoming();
+  const list = items.filter(it => UPC_FILTER==='all' || it.cat===UPC_FILTER).slice(0, UPC_FILTER==='all' ? 40 : 80);
+  let h = '<div class="dwh"><h2 id="upTitle">'+t('upTitle')+'</h2><button class="close" data-act="closeUp" aria-label="'+t('close')+'">✕</button></div>'
+    + '<div class="upf" role="group">'+upFilters().map(([k,l]) => '<button data-upf="'+k+'" aria-pressed="'+(UPC_FILTER===k)+'">'+esc(l)+'</button>').join('')+'</div><div class="dwb"><ul class="upl">';
+  if (!list.length) h += '<li class="empty">'+(UPC_FILTER==='note' ? t('noNotes') : t('nothingUp'))+'</li>';
+  list.forEach(it => { h += itemHTML(it, DD, false); });
+  h += '</ul><p class="uphint">'+esc(t('upHint'))+'</p></div>';
+  upc.innerHTML = h;
+}
+let UPC_MODE = 'up', AG_SCOPE = 'm';
+function agendaMonths(){
+  if (!isDesk()){ const c = curCardInfo(); return AG_SCOPE==='y' ? [0,1,2,3,4,5,6,7,8,9,10,11].map(i => mkey(c.y, i)) : [mkey(c.y, c.m)]; }
+  return SEL.size ? [...SEL].sort((a,b) => a-b) : [todayMonthKey()];
+}
+function renderAgenda(){
+  const desk = isDesk(), keys = agendaMonths();
+  let h = '<div class="dwh"><h2 id="upTitle">'+(desk ? t('agTitle') : t('agenda'))+'</h2><button class="close" data-act="closeUp" aria-label="'+t('close')+'">✕</button></div>'
+    + '<div class="upf" role="group">'+upFilters().map(([k,l]) => '<button data-upf="'+k+'" aria-pressed="'+(UPC_FILTER===k)+'">'+esc(l)+'</button>').join('')+'</div>';
+  if (!desk) h += '<div class="upf" role="group" aria-label="'+esc(t('agenda'))+'" style="padding-top:10px"><button data-ags="m" aria-pressed="'+(AG_SCOPE==='m')+'">'+esc(t('agMonth'))+'</button><button data-ags="y" aria-pressed="'+(AG_SCOPE==='y')+'">'+esc(t('agYear'))+'</button></div>';
+  h += '<div class="dwb">';
+  if (desk && !SEL.size) h += '<p class="uphint">'+esc(t('agNoSel'))+'</p>';
+  keys.forEach(k => {
+    const y = Math.floor(k/12), mi = k % 12;
+    if (y < MINY() || y > MAXY()) return;
+    const M = getYear(y).months[mi]; if (!M) return;
+    const { items, DD } = collect(M.days[0].iso, M.days[M.days.length-1].iso, {});
+    const list = items.filter(it => UPC_FILTER==='all' || it.cat===UPC_FILTER);
+    h += '<h3 class="agm">'+esc(monthName(M)+' ('+fP(M.index)+') '+yearStr(y))+'</h3><ul class="upl">'
+      + (list.length ? list.map(it => itemHTML(it, DD, true)).join('') : '<li class="empty">'+esc(t('noEvents'))+'</li>') + '</ul>';
+  });
+  if (desk) h += '<div class="agfoot">'+(SEL.size ? '<button class="btn ghost" data-act="clearSel">'+esc(t('clearSel'))+'</button>' : '')+'</div><p class="uphint">'+esc(t('agHint'))+'</p>';
+  h += '</div>';
+  upc.innerHTML = h;
+}
+const renderPanel = () => UPC_MODE==='ag' ? renderAgenda() : renderUpcoming();
+function applySel(){
+  document.querySelectorAll('#desk [data-k]').forEach(el => { const on = SEL.has(+el.dataset.k); el.classList.toggle('sel', on); if (el.classList.contains('mlabel')) el.setAttribute('aria-pressed', String(on)); });
+  document.querySelectorAll('.js-bdg').forEach(b => { b.textContent = nfmt(SEL.size); b.classList.toggle('hide', !SEL.size); });
+  if (upc.classList.contains('on') && UPC_MODE==='ag') renderAgenda();
+}
+function rangeAdd(a, b){ for (let k=Math.min(a,b); k<=Math.max(a,b); k++) SEL.add(k); }
+function selectMonth(k, ev){
+  if (ev && ev.shiftKey && SEL_ANCHOR != null){ rangeAdd(SEL_ANCHOR, k); }
+  else if (ev && (ev.ctrlKey || ev.metaKey)){ if (SEL.has(k)) SEL.delete(k); else SEL.add(k); SEL_ANCHOR = k; }
+  else { const only = SEL.size===1 && SEL.has(k); SEL = new Set(only ? [] : [k]); SEL_ANCHOR = k; }
+  applySel();
+}
+function openUpcoming(mode){ UPC_MODE = mode || 'up'; lastFocus = document.activeElement; renderPanel(); upc.classList.add('on'); scrim.classList.add('on');
+  setTimeout(()=>{ const b = upc.querySelector('.close'); b && b.focus(); }, 60); }
+function closeUpcoming(){ upc.classList.remove('on'); if (!pop.classList.contains('on') && !drawer.classList.contains('on')) scrim.classList.remove('on'); if (lastFocus && lastFocus.isConnected) lastFocus.focus(); }
+
+/* ========================= DAY POPOVER / SHEET ========================= */
+const pop = document.getElementById('pop'), scrim = document.getElementById('scrim'), drawer = document.getElementById('drawer');
+let lastFocus = null;
+function tagLabel(tg){ return ({weekend:t('weekend'),school:t('school'),eid:t('eid'),salary:t('salaryDays'),national:t('nationalDay'),founding:t('founding'),flag:t('flag'),today:t('today')})[tg] || tg; }
+let REM_B = 1, popAnchor = null;
+function defaultRemText(iso){
+  const d = DAYIDX[iso]; if (!d) return iso;
+  const ev = visibleEvents(d)[0] || (d.events||[])[0];
+  return ev ? evName(ev) : (NOTES[iso] || (S.mode==='hijri' ? hijriStr(d) : gregStr(d)));
+}
+function remListHTML(iso){
+  const rs = remsOf(iso); if (!rs.length) return '';
+  return '<ul class="rml" aria-label="'+esc(t('reminders'))+'">'+rs.map(r => '<li>'+ICON.bell+'<span>'+esc(r.text)+'<br><small>'+esc(remWhenTxt(r))+'</small></span>'
+    + '<button data-act="delRem" data-id="'+esc(r.id)+'" data-iso="'+iso+'" aria-label="'+esc(t('remDel')+': '+r.text)+'" title="'+esc(t('remDel'))+'">✕</button></li>').join('')+'</ul>';
+}
+function placePop(anchor){
+  if (window.innerWidth >= 1000 && anchor && anchor.isConnected){
+    const r = anchor.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+    let x = r.left + r.width/2 - pw/2, y = r.bottom + 8;
+    if (y + ph > window.innerHeight - 8) y = Math.max(8, Math.min(r.top - ph - 8, window.innerHeight - ph - 8));
+    x = Math.max(8, Math.min(window.innerWidth - pw - 8, x));
+    pop.style.left = x+'px'; pop.style.top = y+'px'; pop.style.right='auto'; pop.style.bottom='auto';
+  } else { pop.style.left = pop.style.top = pop.style.right = pop.style.bottom = ''; }
+}
+function openDay(iso, anchor, open, msg){
+  const d = DAYIDX[iso]; if (!d) return;
+  lastFocus = anchor || document.activeElement; popAnchor = anchor;
+  const tags = (isToday(d)?['today']:[]).concat(visibleTags(d));
+  const main = S.mode==='hijri' ? hijriStr(d) : gregStr(d), sec = S.mode==='hijri' ? gregStr(d) : hijriStr(d);
+  const evs = visibleEvents(d), note = NOTES[iso];
+  let h = '<div class="grab" aria-hidden="true"></div><button class="close" data-act="closePop" aria-label="'+t('close')+'">✕</button>'
+    + '<h3 id="popTitle">'+esc(wdName(d.weekday))+' '+esc(main)+'</h3><div class="g2">'+esc(sec)+'</div>';
+  if (tags.length) h += '<div class="tags">'+tags.map(tg=>'<span class="tag '+(tg==='today'?'':'b-'+tg)+'">'+esc(tagLabel(tg))+'</span>').join('')+'</div>';
+  if (evs.length) h += '<ul class="evl">'+evs.map(e=>'<li>'+esc(evName(e))+'</li>').join('')+'</ul>';
+  if (d.season) h += '<div class="tags"><span class="tag"><span class="sq s-'+d.season+'"></span>'+esc(t(d.season))+(d.seasonStart?' — '+t('seasonStart'):'')+'</span></div>';
+  if (note) h += '<div class="notev" aria-label="'+esc(t('note'))+'">'+esc(note)+'</div>';
+  h += remListHTML(iso);
+  if (msg) h += '<p class="muted" role="status">✓ '+esc(msg)+'</p>';
+  h += '<div class="acts"><button class="btn ghost" data-act="tglNote" aria-expanded="'+(open==='note')+'" aria-controls="noteBox">'+esc(note ? t('editNote') : t('addNote'))+'</button>'
+    + '<button class="btn ghost" data-act="tglRem" aria-expanded="'+(open==='rem')+'" aria-controls="remBox">'+ICON.bell+esc(t('addRem'))+'</button></div>';
+  h += '<div class="boxed'+(open==='note'?'':' hide')+'" id="noteBox"><label class="lb" for="noteTa">'+t('note')+'</label><textarea id="noteTa" maxlength="300" placeholder="'+esc(t('notePh'))+'">'+esc(note||'')+'</textarea>'
+    + '<div class="prow"><button class="btn" data-act="saveNote" data-iso="'+iso+'">'+t('save')+'</button>'
+    + (note?'<button class="btn danger" data-act="delNote" data-iso="'+iso+'">'+t('del')+'</button>':'')+'</div></div>';
+  h += '<div class="boxed'+(open==='rem'?'':' hide')+'" id="remBox"><div class="lb" id="remWhenL">'+esc(t('remWhen'))+'</div>'
+    + '<div class="bchips" role="group" aria-labelledby="remWhenL">'+[[0,'b0'],[1,'b1'],[3,'b3'],[7,'b7'],[30,'b30'],['c','bc']].map(([v,k]) => '<button type="button" data-act="remB" data-b="'+v+'" aria-pressed="'+(String(REM_B)===String(v))+'">'+esc(t(k))+'</button>').join('')+'</div>'
+    + '<div class="frow'+(REM_B==='c'?'':' hide')+'" id="remCustom"><input type="number" id="remDays" min="0" max="365" value="2" inputmode="numeric" aria-label="'+esc(t('daysBefore'))+'"><span>'+esc(t('daysBefore'))+'</span></div>'
+    + '<div class="frow"><label for="remTime">'+esc(t('at'))+'</label><input type="time" id="remTime" value="09:00"></div>'
+    + '<label class="lb" for="remText">'+esc(t('remText'))+'</label><div class="frow" style="margin-top:0"><input type="text" id="remText" maxlength="120" value="'+esc(defaultRemText(iso))+'"></div>'
+    + '<div class="prow"><button class="btn" data-act="saveRem" data-iso="'+iso+'">'+t('save')+'</button></div><p class="muted">'+esc(t('remNote'))+'</p></div>';
+  pop.innerHTML = h; pop.classList.add('on'); scrim.classList.add('on');
+  placePop(anchor);
+  setTimeout(()=>{ const f = open==='note' ? document.getElementById('noteTa') : open==='rem' ? pop.querySelector('[data-act="remB"][aria-pressed="true"]') : pop.querySelector('[data-act="tglNote"]'); (f || pop.querySelector('.close')).focus(); }, 30);
+}
+function togglePopBox(which){
+  const nb = document.getElementById('noteBox'), rb = document.getElementById('remBox'); if (!nb || !rb) return;
+  const box = which==='note' ? nb : rb, other = which==='note' ? rb : nb;
+  const show = box.classList.contains('hide');
+  box.classList.toggle('hide', !show); other.classList.add('hide');
+  pop.querySelector('[data-act="tglNote"]').setAttribute('aria-expanded', String(which==='note' && show));
+  pop.querySelector('[data-act="tglRem"]').setAttribute('aria-expanded', String(which==='rem' && show));
+  placePop(popAnchor);
+  if (show){ const f = which==='note' ? document.getElementById('noteTa') : pop.querySelector('[data-act="remB"][aria-pressed="true"]'); if (f) f.focus(); box.scrollIntoView({ block:'nearest' }); }
+}
+const cellSel = iso => (window.innerWidth>=1000?'#desk .cell':'#mob .md')+'[data-iso="'+iso+'"]';
+function reopenDay(iso, open, msg){ const el = document.querySelector(cellSel(iso)); openDay(iso, el, open, msg); }
+function askNotify(){
+  try { if ('Notification' in window && Notification.permission==='default'){ const p = Notification.requestPermission(); if (p && p.catch) p.catch(()=>{}); } } catch(e){}
+}
+
+/* ========================= REMINDER ENGINE ========================= */
+const toastsEl = document.createElement('div'); toastsEl.className = 'toasts'; toastsEl.setAttribute('aria-live','polite'); document.body.appendChild(toastsEl);
+const SHOWN = new Set();
+function fireAt(r){
+  const [y,m,dd] = r.iso.split('-').map(Number), tp = String(r.time||'09:00').split(':');
+  return new Date(y, m-1, dd-(+r.before||0), +tp[0]||0, +tp[1]||0).getTime();
+}
+function fullDate(iso){
+  const d = DAYIDX[iso]; if (d) return S.mode==='hijri' ? hijriStr(d) : gregStr(d);
+  const h = hOf(iso), hs = fH(h.hd)+' '+hName(h.hm)+' '+fH(h.hy)+t('hSuf');
+  return S.mode==='hijri' ? hs : isoGregStr(iso)+t('gSuf');
+}
+function checkReminders(){
+  const now = Date.now();
+  REMS.forEach(r => {
+    if (r.fired || SHOWN.has(r.id)) return;
+    const ft = fireAt(r); if (ft > now) return;
+    SHOWN.add(r.id);
+    const missed = now - ft > 3600000, head = (missed ? t('remMissed') : t('remDue'))+': '+r.text+' — '+fullDate(r.iso);
+    const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role','alert'); el.dataset.id = r.id;
+    el.innerHTML = ICON.bell+'<div><b>'+esc((missed ? t('remMissed') : t('remDue'))+': ')+'<bdi>'+esc(r.text)+'</bdi> — <bdi>'+esc(fullDate(r.iso))+'</bdi></b><small>'+esc(remWhenTxt(r))+'</small></div><button data-act="remOk" data-id="'+esc(r.id)+'">'+esc(t('ok'))+'</button>';
+    toastsEl.appendChild(el);
+    try { if ('Notification' in window && Notification.permission==='granted') new Notification(head, { body: remWhenTxt(r), tag: r.id }); } catch(e){}
+  });
+}
+function dismissRem(id){
+  const r = REMS.find(x => x.id===id); if (r){ r.fired = true; saveRems(); }
+  const el = toastsEl.querySelector('.toast[data-id="'+(window.CSS && CSS.escape ? CSS.escape(id) : id)+'"]'); if (el) el.remove();
+}
+
+/* ========================= INSTALL PROMPT ========================= */
+const instEl = document.createElement('div'); instEl.className = 'modal'; instEl.id = 'inst';
+instEl.setAttribute('role','dialog'); instEl.setAttribute('aria-modal','true'); instEl.setAttribute('aria-labelledby','instTitle');
+document.body.appendChild(instEl);
+let instLast = null;
+function platform(){ const ua = navigator.userAgent||''; if (/iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios'; if (/Android/i.test(ua)) return 'and'; return 'desk'; }
+function showInstall(){
+  const p = platform(), steps = t(p==='ios' ? 'instIOS' : p==='and' ? 'instAnd' : 'instDesk');
+  instEl.innerHTML = '<div class="box"><h2 id="instTitle">'+ICON.cal+esc(t('instTitle'))+'</h2><p>'+esc(t('instSub'))+'</p>'
+    + '<p class="plat">'+esc(t('instPlat'))+'</p><ol>'+steps.map(x => '<li>'+esc(x)+'</li>').join('')+'</ol>'
+    + (p!=='desk' ? '<p class="tip">'+esc(t('instClaudeApp'))+'</p>' : '')
+    + '<div class="row"><button class="btn" data-act="instLater">'+esc(t('instLater'))+'</button><button class="btn ghost" data-act="instNever">'+esc(t('instNever'))+'</button></div></div>';
+  instLast = document.activeElement; instEl.classList.add('on');
+  setTimeout(()=>{ const b = instEl.querySelector('.btn'); b && b.focus(); }, 30);
+}
+function hideInstall(never){
+  if (never){ try { localStorage.setItem(LS_INST, 'never'); } catch(e){} }
+  instEl.classList.remove('on'); if (instLast && instLast.isConnected) instLast.focus();
+}
+function closePop(){ pop.classList.remove('on'); if (!drawer.classList.contains('on')) scrim.classList.remove('on'); if (lastFocus && lastFocus.isConnected) lastFocus.focus(); }
+
+/* ========================= SETTINGS ========================= */
+let adjYear = null;
+function segH(key, opts, cls){
+  return '<div class="sseg '+(cls||'')+'" role="group">'+opts.map(([v,l])=>'<button data-set="'+key+'" data-val="'+esc(v)+'" aria-pressed="'+(String(S[key])===String(v))+'">'+esc(l)+'</button>').join('')+'</div>';
+}
+function swH(key, label, color){
+  return '<label class="fld"><span><span class="sq" style="background:'+color+'"></span>'+esc(label)+'</span><span class="sw"><input type="checkbox" data-layer="'+key+'" '+(S.layers[key]?'checked':'')+' aria-label="'+esc(label)+'"><i></i></span></label>';
+}
+function renderSettings(){
+  if (adjYear == null) adjYear = S.mode==='hijri' ? yearH : hOf(yearG+'-07-01').hy;
+  let h = '<div class="dwh"><h2 id="setTitle">'+t('settings')+'</h2><button class="close" data-act="closeSet" aria-label="'+t('close')+'">✕</button></div><div class="dwb">';
+  h += '<div class="sec"><h3>'+t('lang')+' <small>Language</small></h3>'+segH('lang',[['ar','العربية'],['en','English']],'langseg')+'</div>';
+  h += '<div class="sec"><h3>'+t('display')+'</h3>'
+    + '<div class="fld"><span>'+t('mode')+'</span></div>'+segH('mode',[['hijri',t('modeH')],['gregorian',t('modeG')]])
+    + '<div class="fld"><span>'+t('theme')+'</span></div>'+segH('theme',[['light',t('light')],['dark',t('dark')],['auto',t('auto')]])
+    + '<label class="fld"><span>'+t('oneYear')+'</span><span class="sw"><input type="checkbox" data-opt="oneYear" '+(S.oneYear?'checked':'')+' aria-label="'+esc(t('oneYear'))+'"><i></i></span></label>'
+    + '<label class="fld"><span>'+t('title')+'</span><input type="text" id="titleIn" value="'+esc(S.title)+'" placeholder="'+esc(t('titlePh'))+'" maxlength="40"></label></div>';
+  h += '<div class="sec"><h3>'+t('numerals')+' <small>Numerals</small></h3>'
+    + '<div class="fld"><span>'+t('numH')+'</span></div>'+segH('numH',[['arab',t('arab')],['latn',t('latn')]])
+    + '<div class="fld"><span>'+t('numG')+'</span></div>'+segH('numG',[['arab',t('arab')],['latn',t('latn')]])+'</div>';
+  h += '<div class="sec"><h3>'+t('mnames')+'</h3>'
+    + '<label class="fld"><span>'+t('hStyle')+'</span><select data-sel="hNames"><option value="ar">'+t('std')+' — '+esc(NM.h.ar[3])+'</option><option value="arAlt">'+t('alt')+' — '+esc((NM.h.arAlt||NM.h.ar)[3])+'</option></select></label>'
+    + '<label class="fld"><span>'+t('gStyle')+'</span><select data-sel="gNames"><option value="ar">'+t('gAr')+'</option><option value="arLevant">'+t('gLev')+'</option><option value="arMaghreb">'+t('gMag')+'</option><option value="en">'+t('gEn')+'</option></select></label>'
+    + (S.lang==='en'?'<div class="fld"><small>Arabic name styles apply when the language is Arabic.</small></div>':'')+'</div>';
+  h += '<div class="sec"><h3>'+t('week')+'</h3>'+segH('weekStart',[[0,t('sun')],[6,t('sat')],[1,t('mon')]])+'</div>';
+  h += '<div class="sec"><h3>'+t('layers')+' <small>Layers</small></h3>'
+    + swH('weekend',t('weekend'),'var(--weekend)')+swH('salary',t('salary'),'var(--salary)')+swH('school',t('school'),'var(--school)')
+    + swH('eid',t('eid'),'var(--eid)')+swH('national',t('national'),'var(--national)')+swH('seasons',t('seasons'),'linear-gradient(90deg,var(--summer),var(--autumn),var(--winter),var(--spring))')+swH('events',t('events'),'var(--accent)')+'</div>';
+  h += '<div class="sec"><h3>'+t('salaryDay')+'</h3><label class="fld"><small>'+t('salaryHint')+'</small><input type="number" id="salIn" min="1" max="31" value="'+esc(S.salaryDay)+'" aria-label="'+t('salaryDay')+'"></label></div>';
+  // month adjustment — effective starts read back from the engine (offsets may be clamped)
+  let rows = '';
+  for (let m=1;m<=12;m++){
+    const k = adjYear+'-'+m, v = +S.monthOffsets[k] || 0;
+    let eff = null, base = null;
+    try { eff = E.hijriMonth(adjYear, m, { monthOffsets:S.monthOffsets }); base = E.hijriMonth(adjYear, m, {}); } catch(e){}
+    const wd = eff ? new Date(eff.start+'T12:00:00Z').getUTCDay() : 0;
+    const chg = eff && base && eff.start !== base.start;
+    rows += '<div class="nm">'+esc(hName(m))+' ('+fH(m)+')'
+      + (eff ? '<small class="'+(chg?'chg':'')+'">'+t('startsOn')+': '+esc(wdName(wd))+' '+esc(isoGregStr(eff.start))+' · '+fH(eff.length)+'</small>' : '')+'</div>'
+      + '<div class="stp" role="group" aria-label="'+esc(hName(m))+'"><button data-adj="'+k+'" data-d="-1" aria-label="'+esc(hName(m))+' −1" '+(v<=-2?'disabled':'')+'>−</button>'
+      + '<output class="'+(v?'nz':'')+'">'+(v>0?'+':'')+fH(v)+'</output>'
+      + '<button data-adj="'+k+'" data-d="1" aria-label="'+esc(hName(m))+' +1" '+(v>=2?'disabled':'')+'>+</button></div>';
+  }
+  h += '<div class="sec"><h3>'+t('adjust')+' <small>Month offsets</small></h3><p style="margin:0 0 8px;font-size:12px;color:var(--muted)">'+t('adjustHint')+'</p>'
+    + '<div class="adjh"><div class="stp"><button data-act="adjPrev" aria-label="'+t('prev')+'">'+arrPrev()+'</button><output style="padding:0 8px">'+fH(adjYear)+t('hSuf')+'</output><button data-act="adjNext" aria-label="'+t('next')+'">'+arrNext()+'</button></div>'
+    + '<button class="btn ghost" data-act="adjReset">'+t('reset')+'</button></div><div class="adj">'+rows+'</div></div>';
+  // about
+  const O = APP_INFO.original, D = APP_INFO.developer, en = S.lang==='en';
+  const row = (lbl, val, href) => val ? '<p><b>'+esc(lbl)+':</b> '+(href?'<a href="'+esc(href)+'" target="_blank" rel="noopener">'+esc(val)+'</a>':esc(val))+'</p>' : '';
+  const src = (DATA && DATA.sources && DATA.sources.length)
+    ? '<p><b>'+t('sources')+':</b></p><ul>'+DATA.sources.map(s=>'<li>'+(s.url?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.title||s.url)+'</a>':esc(s.title))+'</li>').join('')+'</ul>'
+    : '<p style="color:var(--muted)">'+t('noData')+'</p>';
+  h += '<div class="sec"><h3>'+t('about')+' <small>About</small></h3>'
+    + '<button class="btn" style="width:100%" data-act="install">'+ICON.cal+' '+esc(t('install'))+'</button>'
+    + '<div class="card"><h4>'+t('appName')+'</h4>'+row(t('version'),APP_INFO.version)+row(t('method'),t('methodV'))+(E.usingUmmAlQura===false?'<div class="warn">'+t('noUQ')+'</div>':'')
+      + row(t('seasonsM'),t('seasonsV'))+src+row(t('updated'),DATA&&DATA.updated)+'</div>'
+    + '<div class="card"><h4>'+t('original')+'</h4><p><b>'+esc(en?O.nameEn:O.nameAr)+'</b> — '+esc(en?O.nameAr:O.nameEn)+'</p>'
+      + row(t('site'),O.site.replace(/^https?:\/\//,''),O.site)+row(t('xacc'),O.x?'@'+O.x.replace(/\/+$/,'').split('/').pop():'',O.x)+row(t('email'),O.email,O.email?'mailto:'+O.email:'')+'</div>'
+    + '<div class="card"><h4>'+t('developer')+'</h4><p><b>'+esc(en?D.nameEn:D.nameAr)+'</b>'+(D.nameEn&&D.nameAr?' — '+esc(en?D.nameAr:D.nameEn):'')+'</p>'
+      + row(t('email'),D.email,D.email?'mailto:'+D.email:'')
+      + (D.linkedin?'<a class="lnk" href="'+esc(D.linkedin)+'" target="_blank" rel="noopener">'+ICON.li+t('linkedin')+'</a>':'')+'</div></div>';
+  h += '<div class="sec" style="border:0"><button class="btn danger" style="width:100%" data-act="resetAll">'+t('resetAll')+'</button></div></div>';
+  drawer.innerHTML = h;
+  drawer.querySelectorAll('select[data-sel]').forEach(s => { s.value = S[s.dataset.sel]; });
+}
+function openSettings(){ lastFocus = document.activeElement; adjYear = null; renderSettings(); drawer.classList.add('on'); scrim.classList.add('on');
+  setTimeout(()=>{ const b = drawer.querySelector('.langseg button[aria-pressed="true"]'); b && b.focus(); }, 60); }
+function closeSettings(){ drawer.classList.remove('on'); if (!pop.classList.contains('on')) scrim.classList.remove('on'); if (lastFocus && lastFocus.isConnected) lastFocus.focus(); }
+function refreshSettings(focusSel){
+  if (!drawer.classList.contains('on')) return;
+  const sc = drawer.querySelector('.dwb'), top = sc ? sc.scrollTop : 0;
+  renderSettings();
+  const sc2 = drawer.querySelector('.dwb'); if (sc2) sc2.scrollTop = top;
+  if (focusSel){ const f = drawer.querySelector(focusSel); if (f) f.focus(); }
+}
+const selOf = el => {
+  if (el.dataset.set) return '[data-set="'+el.dataset.set+'"][data-val="'+el.dataset.val+'"]';
+  if (el.dataset.adj) return '[data-adj="'+el.dataset.adj+'"][data-d="'+el.dataset.d+'"]';
+  if (el.dataset.act) return '[data-act="'+el.dataset.act+'"]';
+  if (el.dataset.sel) return '[data-sel="'+el.dataset.sel+'"]';
+  if (el.dataset.layer) return '[data-layer="'+el.dataset.layer+'"]';
+  return el.id ? '#'+el.id : null;
+};
+
+/* ========================= APPLY / RENDER ========================= */
+function applyTheme(){
+  const dark = S.theme==='dark' || (S.theme==='auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+}
+function persist(){ saveJSON(LS_SET, S); }
+function render(keepCard){
+  applyTheme();
+  clearCache();
+  try { getYear(curYear()); } catch(e){ console.error(e); document.getElementById('desk').innerHTML = document.getElementById('mob').innerHTML = '<div class="err">'+esc(t('engineErr'))+'<br><small>'+esc(e.message)+'</small></div>'; return; }
+  document.documentElement.lang = S.lang; document.documentElement.dir = S.lang==='ar' ? 'rtl' : 'ltr';
+  renderDesk(keepCard); renderMob(keepCard); updateTitles();
+  if (upc.classList.contains('on')) renderPanel();
+}
+function jumpYear(delta){
+  const y = Math.max(MINY(), Math.min(MAXY(), curYear()+delta));
+  if (isDesk()) deskScrollToYear(y, true);
+  else mobGoToMonth(y, 0, true);
+}
+function switchMode(mode){
+  if (mode===S.mode) return;
+  const days = getYear(curYear()).months.flatMap(M => M.days), firstIso = days[0].iso, lastIso = days[days.length-1].iso;
+  const inYear = TODAY>=firstIso && TODAY<=lastIso;
+  const mid = days[Math.floor(days.length/2)].iso;
+  if (mode==='gregorian') yearG = inYear ? +TODAY.slice(0,4) : +mid.slice(0,4);
+  else yearH = inYear ? hOf(TODAY).hy : hOf(mid).hy;
+  focusIso = inYear ? TODAY : mid;
+  S.mode = mode; SEL.clear(); SEL_ANCHOR = null; persist(); render(false);
+}
+function goToDate(iso){
+  focusIso = iso;
+  const y = yearOfIso(iso);
+  if (isDesk()){
+    if (S.oneYear){ if (y !== curYear()){ setCurYear(y); renderDesk(false); updateTitles(); } }
+    else if (y < DR.from-1 || y > DR.to+1){ setCurYear(y); render(false); } else deskEnsure(y);
+    const el = document.querySelector('#desk .cell[data-iso="'+iso+'"]');
+    if (el){ const r = el.getBoundingClientRect(); window.scrollTo({ top: r.top + window.scrollY - stickyH() - (window.innerHeight - stickyH())/2 + r.height/2, behavior:'smooth' }); el.focus({preventScroll:true}); }
+  } else {
+    setCurYear(y); getYear(y); const d = DAYIDX[iso];
+    mobGoToMonth(y, d ? (S.mode==='hijri' ? d.hm : d.gm)-1 : 0, true);
+  }
+}
+const goToday = () => goToDate(TODAY);
+
+/* ========================= EVENTS ========================= */
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]');
+  if (a){
+    const act = a.dataset.act;
+    switch (act){
+      case 'next': return jumpYear(1);
+      case 'prev': return jumpYear(-1);
+      case 'selY': { const y = +a.dataset.y, ks = [0,1,2,3,4,5,6,7,8,9,10,11].map(i => mkey(y,i)), all = ks.every(k => SEL.has(k));
+        ks.forEach(k => all ? SEL.delete(k) : SEL.add(k)); SEL_ANCHOR = ks[0]; return applySel(); }
+      case 'agenda': return openUpcoming('ag');
+      case 'clearSel': SEL.clear(); SEL_ANCHOR = null; return applySel();
+      case 'install': return showInstall();
+      case 'instLater': return hideInstall(false);
+      case 'instNever': return hideInstall(true);
+      case 'remOk': return dismissRem(a.dataset.id);
+      case 'tglNote': return togglePopBox('note');
+      case 'tglRem': return togglePopBox('rem');
+      case 'remB': { REM_B = a.dataset.b==='c' ? 'c' : +a.dataset.b; pop.querySelectorAll('[data-act="remB"]').forEach(b => b.setAttribute('aria-pressed', String(b===a)));
+        const c = document.getElementById('remCustom'); if (c){ c.classList.toggle('hide', REM_B!=='c'); if (REM_B==='c') document.getElementById('remDays').focus(); } return placePop(popAnchor); }
+      case 'saveRem': {
+        const iso = a.dataset.iso;
+        const before = REM_B==='c' ? Math.max(0, Math.min(365, parseInt(document.getElementById('remDays').value,10)||0)) : +REM_B;
+        const tm = /^\d{1,2}:\d{2}/.test(document.getElementById('remTime').value) ? document.getElementById('remTime').value.slice(0,5) : '09:00';
+        const text = (document.getElementById('remText').value||'').trim() || defaultRemText(iso);
+        askNotify();
+        REMS.push({ id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), iso, before, time:tm, text, fired:false });
+        saveRems(); render(true); reopenDay(iso, '', t('remSaved')); checkReminders(); return;
+      }
+      case 'delRem': { const id = a.dataset.id, iso = a.dataset.iso; REMS = REMS.filter(r => r.id!==id); saveRems(); dismissRem(id); render(true); return reopenDay(iso, ''); }
+      case 'theme': { S.theme = isDark() ? 'light' : 'dark'; persist(); applyTheme(); document.querySelectorAll('.js-theme').forEach(b => { b.innerHTML = themeIcon(); }); return refreshSettings(); }
+      case 'upcoming': return openUpcoming();
+      case 'closeUp': return closeUpcoming();
+      case 'modeH': return switchMode('hijri');
+      case 'modeG': return switchMode('gregorian');
+      case 'today': return goToday();
+      case 'print': return window.print();
+      case 'settings': return openSettings();
+      case 'closeSet': return closeSettings();
+      case 'closePop': return closePop();
+      case 'saveNote': case 'delNote': {
+        const iso = a.dataset.iso, v = act==='saveNote' ? (document.getElementById('noteTa').value||'').trim() : '';
+        if (v) NOTES[iso] = v; else delete NOTES[iso];
+        saveJSON(LS_NOTES, NOTES); closePop(); render(true);
+        const el = document.querySelector((window.innerWidth>=1000?'#desk .cell':'#mob .md')+'[data-iso="'+iso+'"]'); if (el) el.focus({preventScroll:true});
+        return;
+      }
+      case 'adjPrev': adjYear--; return refreshSettings(selOf(a));
+      case 'adjNext': adjYear++; return refreshSettings(selOf(a));
+      case 'adjReset': Object.keys(S.monthOffsets).forEach(k => { if (k.startsWith(adjYear+'-')) delete S.monthOffsets[k]; }); persist(); render(true); return refreshSettings(selOf(a));
+      case 'resetAll': if (confirm(t('confirmReset'))){ S = freshDefaults(); SEL.clear(); persist(); adjYear = null; render(false); refreshSettings(); } return;
+    }
+  }
+  const setB = e.target.closest('[data-set]');
+  if (setB){
+    const k = setB.dataset.set; let v = setB.dataset.val; const sel = selOf(setB);
+    if (k==='weekStart') v = +v;
+    if (k==='mode'){ switchMode(v); return refreshSettings(sel); }
+    if (k==='lang' && v!==S.lang){ S.numH = v==='en' ? 'latn' : 'arab'; }
+    S[k] = v; persist(); render(true); return refreshSettings(sel);
+  }
+  const adj = e.target.closest('[data-adj]');
+  if (adj){
+    const k = adj.dataset.adj, v = Math.max(-2, Math.min(2, (+S.monthOffsets[k]||0) + (+adj.dataset.d)));
+    if (v) S.monthOffsets[k] = v; else delete S.monthOffsets[k];
+    persist(); render(true); return refreshSettings(selOf(adj));
+  }
+  const upf = e.target.closest('[data-upf]');
+  const ags = e.target.closest('[data-ags]');
+  if (ags){ AG_SCOPE = ags.dataset.ags; renderAgenda(); const b = upc.querySelector('[data-ags="'+AG_SCOPE+'"]'); b && b.focus(); return; }
+  if (upf){ UPC_FILTER = upf.dataset.upf; renderPanel(); const b = upc.querySelector('[data-upf="'+UPC_FILTER+'"]'); b && b.focus(); return; }
+  const go = e.target.closest('[data-go]');
+  if (go){ const iso = go.dataset.go; upc.classList.remove('on'); scrim.classList.remove('on'); return goToDate(iso); }
+  const chip = e.target.closest('[data-card]');
+  if (chip) return mobGoToMonth(curYear(), +chip.dataset.card, true);
+  const cell = e.target.closest('.cell[data-iso], .md[data-iso]');
+  if (cell) return openDay(cell.dataset.iso, cell);
+  if (e.target === instEl) return hideInstall(false);
+  if (e.target === scrim){ if (pop.classList.contains('on')) closePop(); if (drawer.classList.contains('on')) closeSettings(); if (upc.classList.contains('on')) closeUpcoming(); }
+});
+document.addEventListener('change', e => {
+  const o = e.target.closest('[data-opt]');
+  if (o){
+    const where = o.closest('#desk') ? '#desk' : o.closest('#mob') ? '#mob' : null;
+    S[o.dataset.opt] = o.checked; persist(); render(true); refreshSettings('[data-opt="'+o.dataset.opt+'"]');
+    if (where){ const f = document.querySelector(where+' [data-opt="'+o.dataset.opt+'"]'); if (f) f.focus({preventScroll:true}); }
+    return;
+  }
+  const l = e.target.closest('[data-layer]');
+  if (l){ S.layers[l.dataset.layer] = l.checked; persist(); render(true); return; }
+  const s = e.target.closest('[data-sel]');
+  if (s){ S[s.dataset.sel] = s.value; persist(); render(true); return refreshSettings(selOf(s)); }
+  if (e.target.id==='salIn'){ S.salaryDay = Math.max(1, Math.min(31, parseInt(e.target.value,10)||27)); persist(); render(true); return refreshSettings('#salIn'); }
+});
+let titleTo;
+document.addEventListener('input', e => {
+  if (e.target.id==='titleIn'){ S.title = e.target.value; persist(); clearTimeout(titleTo); titleTo = setTimeout(()=>render(true), 200); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key==='Escape'){
+    if (instEl.classList.contains('on')) return hideInstall(false);
+    if (pop.classList.contains('on')) return closePop(); if (drawer.classList.contains('on')) return closeSettings(); if (upc.classList.contains('on')) return closeUpcoming();
+    if (SEL.size){ SEL.clear(); SEL_ANCHOR = null; return applySel(); }
+  }
+  if (instEl.classList.contains('on')) return;
+  if ((e.key==='Enter' || e.key===' ') && e.target.classList && e.target.classList.contains('mlabel') && e.target.dataset.k){ e.preventDefault(); return selectMonth(+e.target.dataset.k, e); }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = (e.target.tagName||'').toLowerCase();
+  if (tag==='input' || tag==='textarea' || tag==='select' || pop.classList.contains('on') || drawer.classList.contains('on') || upc.classList.contains('on')) return;
+  const rtl = S.lang==='ar';
+  if (e.target.classList && e.target.classList.contains('cell')){
+    let step = 0;
+    if (e.key==='ArrowLeft') step = rtl ? 1 : -1; else if (e.key==='ArrowRight') step = rtl ? -1 : 1;
+    else if (e.key==='ArrowDown') step = 7; else if (e.key==='ArrowUp') step = -7;
+    if (step){ e.preventDefault(); const nd = new Date(Date.parse(e.target.dataset.iso+'T12:00:00Z') + step*DAYMS).toISOString().slice(0,10);
+      const el = document.querySelector('#desk .cell[data-iso="'+nd+'"]'); if (el) el.focus(); }
+    return;
+  }
+  if (e.key==='PageDown'){ e.preventDefault(); jumpYear(1); }
+  else if (e.key==='PageUp'){ e.preventDefault(); jumpYear(-1); }
+  else if (e.key==='t' || e.key==='T' || e.key==='ت'){ goToday(); }
+});
+window.addEventListener('hashchange', () => { if (readHash()){ persist(); render(false); } });
+if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.theme==='auto') applyTheme(); });
+let rsTo; window.addEventListener('resize', () => { clearTimeout(rsTo); rsTo = setTimeout(()=>scrollToCard(curCard,false), 150); });
+let scRaf = 0; window.addEventListener('scroll', () => { if (scRaf) return; scRaf = requestAnimationFrame(() => { scRaf = 0; onDeskScroll(); }); }, {passive:true});
+
+/* month selection by mouse (click / drag / shift / ctrl) */
+let DRAG = null;
+document.addEventListener('mousedown', e => {
+  if (e.button !== 0) return;
+  const lb = e.target.closest('#desk .mlabel[data-k]'); if (!lb) return;
+  e.preventDefault(); lb.focus({preventScroll:true});
+  const k = +lb.dataset.k;
+  if (e.shiftKey || e.ctrlKey || e.metaKey) return selectMonth(k, e);
+  DRAG = { a:k, moved:false, wasOnly: SEL.size===1 && SEL.has(k) };
+  SEL = new Set([k]); SEL_ANCHOR = k; applySel();
+});
+document.addEventListener('mouseover', e => {
+  if (!DRAG) return;
+  const lb = e.target.closest('#desk .mlabel[data-k]'); if (!lb) return;
+  const k = +lb.dataset.k; if (k !== DRAG.a) DRAG.moved = true;
+  SEL = new Set(); rangeAdd(DRAG.a, k); applySel();
+});
+document.addEventListener('mouseup', () => { if (!DRAG) return; if (!DRAG.moved && DRAG.wasOnly){ SEL.clear(); applySel(); } DRAG = null; });
+
+render(false);
+checkReminders();
+setInterval(checkReminders, 30000);
+(function(){
+  let st = null, seen = false;
+  try { st = localStorage.getItem(LS_INST); } catch(e){}
+  try { seen = sessionStorage.getItem('hgcal.inst.session')==='1'; sessionStorage.setItem('hgcal.inst.session','1'); } catch(e){}
+  if (st !== 'never' && !seen) showInstall();
+})();
+})();
+</script>
+</body>
+</html>
