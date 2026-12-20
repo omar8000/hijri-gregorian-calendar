@@ -329,7 +329,128 @@ html[data-theme="dark"] .mtoday{background:var(--paper);color:var(--ink)}
 .modal .plat{font-weight:800;color:var(--ink);margin-top:12px}
 .modal .tip{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px}
 .hide{display:none!important}
-@media (min-width:1000px){ #desk{display:block} #mob{display:none} }
+.scrow{display:flex;flex-wrap:wrap;gap:8px}
+.scrow .btn{display:inline-flex;align-items:center;gap:6px;flex:1 1 auto;min-height:44px}
+/* ===== headers with priority overflow ===== */
+.hbar{flex-wrap:nowrap!important}
+.hcon{display:flex;align-items:center;gap:6px;flex:none;flex-wrap:nowrap}
+.hb{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;cursor:pointer;font-family:inherit;position:relative}
+.hb .ico{flex:none}
+.ovf{display:none!important}
+.hbar.c1 .hb.l1 .lbl{display:none}
+.hbar.c1 .hb.l1{padding:0;width:var(--hbs)}
+.hbar.c2 .hb .lbl{display:none}
+.hbar.c2 .hb{padding:0;width:var(--hbs)}
+.hbar.c2 .hchk .lfull,.hbar:not(.c2) .hchk .lshort{display:none}
+.hbar.c1 .hb.l1 .bdg,.hbar.c2 .hb .bdg{position:absolute;top:-4px;inset-inline-end:-4px}
+.js-tmain{display:flex;gap:.25em;min-width:0;max-width:100%}
+.tbase{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tyr{flex:none;white-space:nowrap}
+/* desktop / year-layout header */
+.dhead{--hbs:36px}
+.dhead .titlebox{flex:1 1 auto;min-width:max-content;overflow:hidden;padding:3px}
+.dhead.tshrink .titlebox{min-width:150px}
+.wdh .ws{display:none}
+.dhead .ttl{max-width:100%;min-width:0}
+.dhead .ttl .main{min-width:0}
+.dhead .ttl .sub{flex:none;white-space:nowrap}
+.dhead .tools{flex:none;flex-wrap:nowrap}
+.dhead .hb{height:36px;padding:0 12px;border-radius:18px;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.75);font-size:14px;font-weight:700;color:var(--ink)}
+.dhead .hb:hover{background:#fff}
+html[data-theme="dark"] .dhead .hb{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+html[data-theme="dark"] .dhead .hb:hover{background:rgba(255,255,255,.18)}
+.dhead .hb.icon{width:36px;padding:0}
+.dhead.c2 .seg button{padding:0 9px;font-size:13px}
+.dhead.c2 .tchk{padding:0 9px;font-size:13px}
+/* mobile (month layout) header: 2 rows as before; row 2 may compact/overflow */
+.mhead{--hbs:44px}
+.mttl b{display:flex;justify-content:center}
+.mrow2 .mic{flex:none}
+.mrow2.c2 .mseg button{font-size:13px}
+.mrow2.c2 .mtoday{padding:0;width:44px;display:grid;place-items:center}
+.mtoday .ico{display:none} .mrow2.c2 .mtoday .ico{display:block} .mrow2.c2 .mtoday .lbl{display:none}
+@media (pointer:coarse){
+  .dhead{--hbs:44px} .dhead .hb,.dhead .tchk{height:44px;min-width:44px} .dhead .hb.icon{width:44px} .dhead .seg button{height:42px}
+}
+/* year layout: compact sizes for tablets and landscape phones */
+.ybtn{top:calc(var(--stk,180px) + 8px)!important;max-height:calc(100vh - var(--stk,180px) - 40px)!important}
+@media screen and (max-width:1199px), screen and (max-height:700px){
+  html.lay-year #desk{padding:8px 8px 6px}
+  html.lay-year .dhead{min-height:56px;padding:6px 14px;gap:10px}
+  html.lay-year .ttl .main{font-size:26px}
+  html.lay-year .ttl .sub{font-size:16px;margin-bottom:-4px}
+  html.lay-year .wdh{height:46px}
+  html.lay-year .wdh span{font-size:10px}
+  html.lay-year .cell{height:clamp(34px,calc((100vh - var(--stk,140px) - 12px) / 12),52px)}
+  html.lay-year .legend{padding:6px 10px;gap:4px}
+}
+@media screen and (max-width:899px), screen and (max-height:480px){
+  html.lay-year #desk{padding:4px calc(env(safe-area-inset-right) + 4px) 4px calc(env(safe-area-inset-left) + 4px)}
+  html.lay-year .sheetpaper{border-width:1px}
+  html.lay-year .dhead{min-height:44px;padding:3px 8px;gap:8px;border-bottom-width:1px;--hbs:34px}
+  html.lay-year .dhead .hb,html.lay-year .dhead .tchk{height:34px;font-size:13px}
+  html.lay-year .dhead .hb.icon{width:34px}
+  html.lay-year .dhead .seg button{height:32px}
+  html.lay-year .dhead.tshrink .titlebox{min-width:120px}
+  html.lay-year .wdh .wl{display:none} html.lay-year .wdh .ws{display:inline}
+  html.lay-year .ttl{gap:8px}
+  html.lay-year .ttl .main{font-size:19px}
+  html.lay-year .ttl .sub{font-size:12px;margin-bottom:-2px}
+  html.lay-year .ygrid{grid-template-columns:minmax(26px,3%) minmax(84px,10%) repeat(var(--cols),minmax(0,1fr))}
+  html.lay-year .wdh{height:34px;border-bottom-width:1px}
+  html.lay-year .corner{border-bottom-width:1px}
+  html.lay-year .wdh span{font-size:8.5px}
+  html.lay-year[dir="ltr"] .wdh span{font-size:7.5px}
+  html.lay-year .ybtn{gap:8px;padding:6px 0}
+  html.lay-year .ybtn b{font-size:15px}
+  html.lay-year .ybtn small{font-size:9px}
+  html.lay-year .mlabel{padding:1px 4px;gap:2px}
+  html.lay-year .mname{font-size:12px}
+  html.lay-year .mspans{font-size:7px;gap:0 3px}
+  html.lay-year .mlabel.cur .mname::after{width:6px;height:6px;margin-inline-start:3px}
+  html.lay-year .cell{height:clamp(30px,calc((100vh - var(--stk,80px) - 8px) / 12),46px);grid-template-rows:1.6fr 1fr .6fr 3px}
+  html.lay-year .cell .pr{font-size:11px} html.lay-year .cell .pr.arab{font-size:12px}
+  html.lay-year .cell .sc{font-size:7.5px} html.lay-year .cell .sc.arab{font-size:8px}
+  html.lay-year .cell .nt{font-size:6px}
+  html.lay-year .cell .ev,html.lay-year .cell .nd{width:4px;height:4px;top:1px}
+  html.lay-year .cell .rm{width:8px;height:8px;bottom:3px}
+  html.lay-year .yblock{border-top-width:2px}
+  html.lay-year .legend{font-size:10px;padding:4px 6px;border-top-width:1px}
+  html.lay-year .lgrow{gap:2px 10px}
+  html.lay-year .lgi{padding:2px 4px}
+  html.lay-year .lgi i.bx{width:22px;height:10px}
+  html.lay-year .lgi i.ln{width:22px;height:4px}
+  html.lay-year .legend .lgi i.ln{min-width:22px}
+  html.lay-year .dfoot{font-size:10px;margin-top:3px}
+}
+@media screen and (max-width:720px){
+  html.lay-year .ygrid{grid-template-columns:minmax(24px,3%) minmax(74px,10%) repeat(var(--cols),minmax(0,1fr))}
+  html.lay-year .mname{font-size:11px}
+  html.lay-year .mspans{font-size:6.5px}
+  html.lay-year .cell .pr{font-size:10px} html.lay-year .cell .pr.arab{font-size:11px}
+  html.lay-year .cell .sc{font-size:6.5px} html.lay-year .cell .sc.arab{font-size:7px}
+  html.lay-year .cell .nt{display:none}
+  html.lay-year .cell{grid-template-rows:1.5fr 1fr 0 3px}
+}
+@media screen and (max-height:520px){ html.lay-year .legend{position:static} }
+.mch .curb{white-space:nowrap;display:inline-block}
+.mcard{min-width:0} .mgrid,.mwd{grid-template-columns:repeat(7,minmax(0,1fr))}
+@media (max-width:359px){ .md{min-height:36px;border-radius:10px} .md .a{font-size:17px} .md .a.arab{font-size:18px} .mgrid{gap:3px;padding:4px 4px 8px} .mch h2{font-size:21px} }
+@media screen and (max-width:520px){
+  html.lay-year .dhead.tshrink .ttl .sub{display:none}
+  html.lay-year .ygrid{grid-template-columns:18px 54px repeat(var(--cols),minmax(0,1fr))}
+  html.lay-year .ybtn b{font-size:12px} html.lay-year .ybtn small{display:none}
+  html.lay-year .mlabel{padding:1px 2px}
+  html.lay-year .mname{font-size:9.5px;white-space:normal;line-height:1.1;text-overflow:clip}
+  html.lay-year .mspans{display:none}
+  html.lay-year .wdh span{font-size:7px}
+  html.lay-year .cell{grid-template-rows:1fr 0 0 2px}
+  html.lay-year .cell .sc{display:none}
+  html.lay-year .cell .pr,html.lay-year .cell .pr.arab{font-size:7.5px;letter-spacing:-.6px}
+  html.lay-year .legend{font-size:9px}
+}
+html.lay-year #desk{display:block} html.lay-year #mob{display:none}
+@media screen and (min-width:800px){ html.lay-month #mob{max-width:600px;margin-inline:auto} }
 @media (max-width:999px){
   .drawer{width:100vw;top:auto;height:92vh;border-radius:20px 20px 0 0;transform:translateY(105%)!important}
   .drawer.on{transform:none!important}
@@ -1223,7 +1344,7 @@ const LS_SET = 'hgcal.settings.v1', LS_NOTES = 'hgcal.notes.v1', LS_REM = 'hgcal
 const DEFAULTS = {
   mode:'hijri', lang:'ar', numH:'arab', numG:'latn', hNames:'ar', gNames:'ar', weekStart:0,
   layers:{ weekend:true, salary:true, school:true, eid:true, national:true, founding:true, flag:true, seasons:true, summer:true, autumn:true, winter:true, spring:true, events:true },
-  salaryDay:27, monthOffsets:{}, theme:'auto', title:'', oneYear:true
+  salaryDay:27, monthOffsets:{}, theme:'auto', title:'', oneYear:true, view:'auto'
 };
 const E = window.CalEngine;
 const DATA = window.CAL_DATA || null;
@@ -1258,6 +1379,7 @@ const T = {
     instIOS:['افتح رابط التقويم في متصفح Safari.','اضغط زر المشاركة (المربع مع السهم ⬆︎).','اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».'],
     instAnd:['افتح رابط التقويم في متصفح Chrome.','اضغط القائمة ⋮ أعلى الشاشة.','اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».'],
     instDesk:['افتح رابط التقويم في متصفح Chrome أو Edge.','في Chrome: القائمة ⋮ ← «حفظ ومشاركة» ← «إنشاء اختصار…» وفعّل «فتح كنافذة» ثم «إنشاء».','في Edge: القائمة … ← «التطبيقات» ← «تثبيت هذا الموقع كتطبيق».','سيظهر التقويم على سطح المكتب ويفتح في نافذة مستقلة كأي تطبيق.'],
+    view:'طريقة العرض', vAuto:'تلقائي', vYear:'سنوي (الطويل)', vMonth:'شهري', vHint:'تلقائي: العرض السنوي الطويل على الشاشات العريضة وعند تدوير الجوال أفقيًا، والشهري في الوضع العمودي.', toYear:'العرض السنوي', toMonth:'العرض الشهري', shortcuts:'اختصارات', scutHint:'أزرار أُخفيت من الشريط العلوي لضيق المساحة:',
     instClaudeApp:'إذا كنت داخل تطبيق Claude على الجوال: انسخ رابط الصفحة وافتحه في المتصفح أولًا.'
   },
   en:{ hijriCal:'Hijri Calendar', gregCal:'Gregorian Calendar', hSuf:' AH', gSuf:'', hijri:'Hijri', greg:'Gregorian', today:'Today',
@@ -1287,6 +1409,7 @@ const T = {
     instIOS:['Open the calendar link in Safari.','Tap Share (the square with the arrow ⬆︎).','Choose “Add to Home Screen”, then “Add”.'],
     instAnd:['Open the calendar link in Chrome.','Tap the ⋮ menu.','Choose “Add to Home screen” or “Install app”.'],
     instDesk:['Open the calendar link in Chrome or Edge.','Chrome: ⋮ menu → “Save and share” → “Create shortcut…”, tick “Open as window”, then “Create”.','Edge: … menu → “Apps” → “Install this site as an app”.','The calendar then appears on your desktop and opens in its own window, like any app.'],
+    view:'View', vAuto:'Auto', vYear:'Year (long)', vMonth:'Month', vHint:'Auto: the long year view on wide screens and when a phone is turned sideways; the month view in portrait.', toYear:'Year view', toMonth:'Month view', shortcuts:'Shortcuts', scutHint:'Buttons hidden from the top bar for lack of space:',
     instClaudeApp:'Inside the Claude mobile app? Copy the page link and open it in your browser first.'
   }
 };
@@ -1298,6 +1421,7 @@ function freshDefaults(){ return JSON.parse(JSON.stringify(DEFAULTS)); }
 let S = Object.assign(freshDefaults(), loadJSON(LS_SET, {}));
 S.layers = Object.assign({}, DEFAULTS.layers, S.layers || {});
 S.monthOffsets = S.monthOffsets || {};
+if (!/^(auto|year|month)$/.test(S.view)) S.view = 'auto';
 let NOTES = loadJSON(LS_NOTES, {});
 let REMS = (function(){ const r = loadJSON(LS_REM, []); return Array.isArray(r) ? r : []; })();
 const saveRems = () => saveJSON(LS_REM, REMS);
@@ -1389,6 +1513,7 @@ function isoGregStr(iso){ const [y,m,dd] = iso.split('-').map(Number); return fG
 const baseTitle = () => (S.title||'').trim() || (S.mode==='hijri' ? t('hijriCal') : t('gregCal'));
 const yearStr = y => S.mode==='hijri' ? fH(y)+t('hSuf') : fG(y)+t('gSuf');
 function titleMain(){ return baseTitle()+' '+yearStr(curYear()); }
+function titleHTML(){ return '<span class="tbase">'+esc(baseTitle())+'</span><span class="tyr">'+esc(yearStr(curYear()))+'</span>'; }
 function labelOf(y){ const f = S.mode==='hijri' ? fG : fH; const sep = S.lang==='ar' ? '\u200F-\u200F' : '\u200E-\u200E'; return String(getYear(y).label||'').split('-').map(p => /^\d+$/.test(p) ? f(+p) : p).join(sep); }
 const subLabel = () => labelOf(curYear());
 function dayAria(d){ return wdName(d.weekday)+' '+(S.mode==='hijri' ? hijriStr(d)+' — '+gregStr(d) : gregStr(d)+' — '+hijriStr(d)); }
@@ -1402,6 +1527,9 @@ const ICON = {
   moon:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
   sun:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>',
   bell:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+  today:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><rect x="10" y="13" width="4" height="4" rx=".5" fill="currentColor"/></svg>',
+  grid:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>',
+  card:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M5 8h14M9 12h1M14 12h1M9 16h1M14 16h1"/></svg>',
   list:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg>',
   li:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>'
 };
@@ -1421,9 +1549,13 @@ function legendHTML(extra){
   return '<div class="lgrow">'+legendItems().map(x=>btn(x,false)).join('')+'</div>'
     + '<div class="lgrow">'+seasonItems().map(x=>btn(x,true)).join('')+(extra||'')+'</div>';
 }
-const modeSeg = cls => '<div class="'+cls+'" role="group" aria-label="'+t('mode')+'"><button data-act="modeH" aria-pressed="'+(S.mode==='hijri')+'">'+t('hijri')+'</button><button data-act="modeG" aria-pressed="'+(S.mode==='gregorian')+'">'+t('greg')+'</button></div>';
+function hbtn(act, icon, label, prio, extra, cls, title, noLbl){
+  return '<button class="hb'+(cls?' '+cls:'')+'" data-act="'+act+'"'+(prio?' data-prio="'+prio+'"':'')+' aria-label="'+esc(label)+'" title="'+esc(title||label)+'">'
+    + icon + (noLbl ? '' : '<span class="lbl">'+esc(label)+'</span>') + (extra||'') + '</button>';
+}
+const modeSeg = (cls, prio) => '<div class="'+cls+'"'+(prio?' data-prio="'+prio+'"':'')+' role="group" aria-label="'+t('mode')+'"><button data-act="modeH" aria-pressed="'+(S.mode==='hijri')+'">'+t('hijri')+'</button><button data-act="modeG" aria-pressed="'+(S.mode==='gregorian')+'">'+t('greg')+'</button></div>';
 function updateTitles(){
-  document.querySelectorAll('.js-tmain').forEach(el => { el.textContent = titleMain(); });
+  document.querySelectorAll('.js-tmain').forEach(el => { el.innerHTML = titleHTML(); });
   document.querySelectorAll('.js-tsub').forEach(el => { el.textContent = subLabel(); });
   document.title = titleMain();
   document.querySelectorAll('#desk .yblock').forEach(b => b.classList.toggle('cur', +b.dataset.y===curYear()));
@@ -1433,7 +1565,12 @@ function updateTitles(){
 /* ========================= DESKTOP (continuous years) ========================= */
 const COLS = 37;
 let DR = { from:0, to:0 };
-const isDesk = () => window.innerWidth >= 1000;
+/* layout decision: year (long) layout vs month cards */
+const autoYear = () => window.innerWidth >= 1000 || (window.innerWidth > window.innerHeight && window.innerWidth >= 560);
+const wantYear = () => S.view==='year' || (S.view!=='month' && autoYear());
+let LAY = null;
+function applyLayout(){ LAY = wantYear(); const c = document.documentElement.classList; c.toggle('lay-year', LAY); c.toggle('lay-month', !LAY); }
+const yearLay = () => LAY == null ? wantYear() : LAY;
 const stickyH = () => { const s = document.querySelector('#desk .stickytop'); return s ? s.offsetHeight : 0; };
 function yearBlockHTML(y){
   const tk = todayMonthKey(), ty = Math.floor(tk/12);
@@ -1463,27 +1600,29 @@ function yearBlockHTML(y){
 function renderDesk(keep){
   const cur = curYear();
   let rel = null;
-  if (keep){ const b = document.querySelector('#desk .yblock[data-y="'+cur+'"]'); if (b && isDesk()) rel = b.getBoundingClientRect().top; }
+  if (keep){ const b = document.querySelector('#desk .yblock[data-y="'+cur+'"]'); if (b && yearLay()) rel = b.getBoundingClientRect().top; }
   DR = S.oneYear ? { from:cur, to:cur } : { from: Math.max(MINY(), cur-1), to: Math.min(MAXY(), cur+1) };
-  let h = '<div class="sheetpaper"><div class="stickytop"><header class="dhead"><div class="titlebox">'
-     + '<button class="ttl" data-act="next" aria-label="'+t('next')+'" title="'+t('next')+'"><span class="main js-tmain">'+esc(titleMain())+'</span><span class="sub js-tsub">'+esc(subLabel())+'</span></button>'
-     + '</div><div class="tools">' + modeSeg('seg')
-     + '<button class="tbtn" data-act="today">'+ICON.cal+t('today')+'</button>'
-     + '<label class="tchk" title="'+esc(t('oneYear'))+'"><input type="checkbox" data-opt="oneYear" '+(S.oneYear?'checked':'')+'>'+esc(t('oneYear'))+'</label>'
-     + '<button class="tbtn" data-act="agenda" aria-label="'+esc(t('agenda'))+'" title="'+esc(t('agTitle'))+'">'+ICON.list+t('agenda')+'<span class="bdg js-bdg'+(SEL.size?'':' hide')+'" aria-hidden="true">'+nfmt(SEL.size)+'</span></button>'
-     + '<button class="tbtn" data-act="upcoming" aria-label="'+t('upcoming')+'" title="'+t('upTitle')+'">'+ICON.bell+t('upcoming')+'</button>'
-     + '<button class="tbtn icon js-theme" data-act="theme" aria-label="'+t('themeL')+'" title="'+t('themeL')+'">'+themeIcon()+'</button>'
-     + '<button class="tbtn icon" data-act="print" aria-label="'+t('print')+'" title="'+t('print')+'">'+ICON.print+'</button>'
-     + '<button class="tbtn" data-act="settings" aria-label="'+t('settings')+'">'+ICON.gear+t('settings')+'</button>'
+  const vLbl = t('toMonth');
+  let h = '<div class="sheetpaper"><div class="stickytop"><header class="dhead hbar"><div class="titlebox">'
+     + '<button class="ttl" data-act="next" aria-label="'+t('next')+'" title="'+t('next')+'"><span class="main js-tmain">'+titleHTML()+'</span><span class="sub js-tsub">'+esc(subLabel())+'</span></button>'
+     + '</div><div class="tools hcon">' + modeSeg('seg', 1)
+     + hbtn('today', ICON.today, t('today'), 8, '', '')
+     + '<label class="tchk hchk" data-prio="3" title="'+esc(t('oneYear'))+'"><input type="checkbox" data-opt="oneYear" '+(S.oneYear?'checked':'')+' aria-label="'+esc(t('oneYear'))+'"><span class="lfull">'+esc(t('oneYear'))+'</span><span class="lshort">'+esc(t('oneYearS'))+'</span></label>'
+     + hbtn('agenda', ICON.list, t('agenda'), 6, '<span class="bdg js-bdg'+(SEL.size?'':' hide')+'" aria-hidden="true">'+nfmt(SEL.size)+'</span>', 'l1', t('agTitle'))
+     + hbtn('upcoming', ICON.bell, t('upcoming'), 5, '', 'l1', t('upTitle'))
+     + hbtn('view', ICON.card, vLbl, 4, '', 'icon js-view', vLbl, true)
+     + hbtn('theme', themeIcon(), t('themeL'), 7, '', 'icon js-theme', t('themeL'), true)
+     + hbtn('print', ICON.print, t('print'), 2, '', 'icon', t('print'), true)
+     + hbtn('settings', ICON.gear, t('settings'), 0, '', 'l1')
      + '</div></header>';
   h += '<div class="ygrid wdrow" style="--cols:'+COLS+'"><div class="corner yc"></div><div class="corner"></div>';
-  for (let c=0;c<COLS;c++){ const w=(S.weekStart+c)%7; h += '<div class="wdh'+(isWeekendWd(w)&&S.layers.weekend?' we':'')+'"><span>'+esc(wdName(w))+'</span></div>'; }
+  for (let c=0;c<COLS;c++){ const w=(S.weekStart+c)%7; h += '<div class="wdh'+(isWeekendWd(w)&&S.layers.weekend?' we':'')+'"><span class="wl">'+esc(wdName(w))+'</span><span class="ws" aria-hidden="true">'+esc(WD_SHORT[S.lang][w])+'</span></div>'; }
   h += '</div></div><div id="yblocks">';
   for (let y=DR.from; y<=DR.to; y++) h += yearBlockHTML(y);
   h += '</div><div class="legend">'+legendHTML('<span class="lgcredit">'+esc(t('credit'))+'</span>')+'</div></div>';
   h += '<div class="dfoot"><span>'+esc(t('credit'))+'</span><span class="noprint">'+esc(t('appName'))+' v'+APP_INFO.version+'</span></div>';
   document.getElementById('desk').innerHTML = h;
-  if (!isDesk()) return;
+  if (!yearLay()) return;
   const b = document.querySelector('#desk .yblock[data-y="'+cur+'"]');
   if (b){ const top = b.getBoundingClientRect().top + window.scrollY; window.scrollTo(0, top - (rel==null ? stickyH() : rel)); }
 }
@@ -1497,7 +1636,7 @@ function deskPrepend(){
 function deskEnsure(y){ while (DR.to < y && DR.to < MAXY()) deskAppend(); while (DR.from > y && DR.from > MINY()) deskPrepend(); }
 let deskBusy = false;
 function onDeskScroll(){
-  if (!isDesk() || deskBusy || S.oneYear) return;
+  if (!yearLay() || deskBusy || S.oneYear) return;
   deskBusy = true;
   const vh = window.innerHeight, sy = window.scrollY, H = document.documentElement.scrollHeight;
   if (H - (sy + vh) < vh * 1.2) deskAppend();
@@ -1560,13 +1699,14 @@ function renderMob(keepCard){
   MY = []; if (S.oneYear) MY.push(cur); else for (let y=Math.max(MINY(),cur-1); y<=Math.min(MAXY(),cur+1); y++) MY.push(y);
   let h = '<header class="mhead"><div class="mrow">'
     + '<button class="mic js-theme" data-act="theme" aria-label="'+t('themeL')+'">'+themeIcon()+'</button>'
-    + '<button class="mttl" data-act="next" aria-label="'+t('next')+'"><b class="js-tmain">'+esc(titleMain())+'</b><small class="js-tsub">'+esc(subLabel())+'</small></button>'
+    + '<button class="mttl" data-act="next" aria-label="'+t('next')+'"><b class="js-tmain">'+titleHTML()+'</b><small class="js-tsub">'+esc(subLabel())+'</small></button>'
     + '<button class="mic" data-act="agenda" aria-label="'+esc(t('agenda'))+'">'+ICON.list+'</button>'
     + '<button class="mic" data-act="upcoming" aria-label="'+t('upTitle')+'">'+ICON.bell+'</button>'
-    + '</div><div class="mrow2">' + modeSeg('mseg')
-    + '<button class="mtoday" data-act="today">'+t('today')+'</button>'
-    + '<label class="mchk" title="'+esc(t('oneYear'))+'"><input type="checkbox" data-opt="oneYear" '+(S.oneYear?'checked':'')+' aria-label="'+esc(t('oneYear'))+'">'+esc(t('oneYearS'))+'</label>'
-    + '<button class="mic" data-act="settings" aria-label="'+t('settings')+'">'+ICON.gear+'</button>'
+    + '</div><div class="mrow2 hbar">' + modeSeg('mseg', 1)
+    + '<button class="mtoday" data-act="today" data-prio="8" aria-label="'+esc(t('today'))+'" title="'+esc(t('today'))+'">'+ICON.today+'<span class="lbl">'+esc(t('today'))+'</span></button>'
+    + '<label class="mchk" data-prio="3" title="'+esc(t('oneYear'))+'"><input type="checkbox" data-opt="oneYear" '+(S.oneYear?'checked':'')+' aria-label="'+esc(t('oneYear'))+'">'+esc(t('oneYearS'))+'</label>'
+    + '<button class="mic js-view" data-act="view" data-prio="4" aria-label="'+esc(t('toYear'))+'" title="'+esc(t('toYear'))+'">'+ICON.grid+'</button>'
+    + '<button class="mic" data-act="settings" aria-label="'+t('settings')+'" title="'+t('settings')+'">'+ICON.gear+'</button>'
     + '</div></header>';
   h += '<nav class="chips" aria-label="'+t('months')+'"></nav><div class="track" id="track">' + MY.map(yearCards).join('') + '</div>';
   h += '<div class="mlegend">'+legendHTML('')+'</div>';
@@ -1727,11 +1867,11 @@ function renderUpcoming(){
 }
 let UPC_MODE = 'up', AG_SCOPE = 'm';
 function agendaMonths(){
-  if (!isDesk()){ const c = curCardInfo(); return AG_SCOPE==='y' ? [0,1,2,3,4,5,6,7,8,9,10,11].map(i => mkey(c.y, i)) : [mkey(c.y, c.m)]; }
+  if (!yearLay()){ const c = curCardInfo(); return AG_SCOPE==='y' ? [0,1,2,3,4,5,6,7,8,9,10,11].map(i => mkey(c.y, i)) : [mkey(c.y, c.m)]; }
   return SEL.size ? [...SEL].sort((a,b) => a-b) : [todayMonthKey()];
 }
 function renderAgenda(){
-  const desk = isDesk(), keys = agendaMonths();
+  const desk = yearLay(), keys = agendaMonths();
   let h = '<div class="dwh"><h2 id="upTitle">'+(desk ? t('agTitle') : t('agenda'))+'</h2><button class="close" data-act="closeUp" aria-label="'+t('close')+'">✕</button></div>'
     + '<div class="upf" role="group">'+upFilters().map(([k,l]) => '<button data-upf="'+k+'" aria-pressed="'+(UPC_FILTER===k)+'">'+esc(l)+'</button>').join('')+'</div>';
   if (!desk) h += '<div class="upf" role="group" aria-label="'+esc(t('agenda'))+'" style="padding-top:10px"><button data-ags="m" aria-pressed="'+(AG_SCOPE==='m')+'">'+esc(t('agMonth'))+'</button><button data-ags="y" aria-pressed="'+(AG_SCOPE==='y')+'">'+esc(t('agYear'))+'</button></div>';
@@ -1754,6 +1894,7 @@ const renderPanel = () => UPC_MODE==='ag' ? renderAgenda() : renderUpcoming();
 function applySel(){
   document.querySelectorAll('#desk [data-k]').forEach(el => { const on = SEL.has(+el.dataset.k); el.classList.toggle('sel', on); if (el.classList.contains('mlabel')) el.setAttribute('aria-pressed', String(on)); });
   document.querySelectorAll('.js-bdg').forEach(b => { b.textContent = nfmt(SEL.size); b.classList.toggle('hide', !SEL.size); });
+  fitHeaders();
   if (upc.classList.contains('on') && UPC_MODE==='ag') renderAgenda();
 }
 function rangeAdd(a, b){ for (let k=Math.min(a,b); k<=Math.max(a,b); k++) SEL.add(k); }
@@ -1830,7 +1971,7 @@ function togglePopBox(which){
   placePop(popAnchor);
   if (show){ const f = which==='note' ? document.getElementById('noteTa') : pop.querySelector('[data-act="remB"][aria-pressed="true"]'); if (f) f.focus(); box.scrollIntoView({ block:'nearest' }); }
 }
-const cellSel = iso => (window.innerWidth>=1000?'#desk .cell':'#mob .md')+'[data-iso="'+iso+'"]';
+const cellSel = iso => (yearLay()?'#desk .cell':'#mob .md')+'[data-iso="'+iso+'"]';
 function reopenDay(iso, open, msg){ const el = document.querySelector(cellSel(iso)); openDay(iso, el, open, msg); }
 function askNotify(){
   try { if ('Notification' in window && Notification.permission==='default'){ const p = Notification.requestPermission(); if (p && p.catch) p.catch(()=>{}); } } catch(e){}
@@ -1898,8 +2039,13 @@ function swH(key, label, color){
 function renderSettings(){
   if (adjYear == null) adjYear = S.mode==='hijri' ? yearH : hOf(yearG+'-07-01').hy;
   let h = '<div class="dwh"><h2 id="setTitle">'+t('settings')+'</h2><button class="close" data-act="closeSet" aria-label="'+t('close')+'">✕</button></div><div class="dwb">';
+  const hid = hiddenActs();
+  if (hid.length) h += '<div class="sec scuts"><h3>'+t('shortcuts')+' <small>Shortcuts</small></h3><p class="muted" style="margin:0 0 8px">'+esc(t('scutHint'))+'</p><div class="scrow">'
+    + hid.map(([act, ic, lb]) => '<button class="btn ghost scut" data-act="'+act+'">'+ic()+'<span>'+esc(lb())+'</span></button>').join('') + '</div></div>';
   h += '<div class="sec"><h3>'+t('lang')+' <small>Language</small></h3>'+segH('lang',[['ar','العربية'],['en','English']],'langseg')+'</div>';
   h += '<div class="sec"><h3>'+t('display')+'</h3>'
+    + '<div class="fld"><span>'+t('view')+' <small>View</small></span></div>'+segH('view',[['auto',t('vAuto')],['year',t('vYear')],['month',t('vMonth')]])
+    + '<p class="muted" style="margin:4px 0 6px">'+esc(t('vHint'))+'</p>'
     + '<div class="fld"><span>'+t('mode')+'</span></div>'+segH('mode',[['hijri',t('modeH')],['gregorian',t('modeG')]])
     + '<div class="fld"><span>'+t('theme')+'</span></div>'+segH('theme',[['light',t('light')],['dark',t('dark')],['auto',t('auto')]])
     + '<label class="fld"><span>'+t('oneYear')+'</span><span class="sw"><input type="checkbox" data-opt="oneYear" '+(S.oneYear?'checked':'')+' aria-label="'+esc(t('oneYear'))+'"><i></i></span></label>'
@@ -1971,6 +2117,67 @@ const selOf = el => {
   return el.id ? '#'+el.id : null;
 };
 
+/* ========================= HEADER FIT (one row, priority overflow) ========================= */
+const SCUTS = [['today', () => ICON.today, () => t('today')], ['agenda', () => ICON.list, () => t('agenda')], ['upcoming', () => ICON.bell, () => t('upcoming')],
+  ['view', () => yearLay() ? ICON.card : ICON.grid, () => yearLay() ? t('toMonth') : t('toYear')], ['print', () => ICON.print, () => t('print')]];
+let HID_KEY = '';
+const barFits = bar => bar.scrollWidth <= bar.clientWidth + 1;
+function fitBar(bar){
+  const items = [...bar.querySelectorAll('[data-prio]')];
+  items.forEach(i => i.classList.remove('ovf'));
+  bar.classList.remove('c1','c2','tshrink');
+  if (barFits(bar)) return;
+  bar.classList.add('c1'); if (barFits(bar)) return;
+  bar.classList.add('c2'); if (barFits(bar)) return;
+  items.sort((a,b) => (+a.dataset.prio) - (+b.dataset.prio));
+  // the title stays whole while the least useful controls go; after that it may shrink (ellipsis) before core buttons go
+  const hasTitle = !!bar.querySelector('.titlebox');
+  for (const it of items){
+    if (hasTitle && +it.dataset.prio > 4 && !bar.classList.contains('tshrink')){ bar.classList.add('tshrink'); if (barFits(bar)) break; }
+    it.classList.add('ovf'); if (barFits(bar)) break;
+  }
+}
+function activeHeader(){ return yearLay() ? document.querySelector('#desk .dhead') : document.querySelector('#mob .mhead'); }
+function hiddenActs(){
+  const hd = activeHeader(); if (!hd) return [];
+  return SCUTS.filter(([act]) => !hd.querySelector('[data-act="'+act+'"]:not(.ovf)'));
+}
+function fitHeaders(){
+  document.querySelectorAll('.hbar').forEach(bar => { if (bar.getClientRects().length) fitBar(bar); });
+  document.documentElement.style.setProperty('--stk', stickyH()+'px');
+  const k = hiddenActs().map(x => x[0]).join(',');
+  if (k !== HID_KEY){ HID_KEY = k; refreshSettings(); }
+}
+function deskVisibleMonth(){
+  const probe = stickyH() + 12;
+  const labs = document.querySelectorAll('#desk .mlabel[data-k]');
+  for (const lb of labs){ const r = lb.getBoundingClientRect(); if (r.bottom > probe){ const k = +lb.dataset.k; return { y: Math.floor(k/12), m: k%12 }; } }
+  return null;
+}
+function relayout(){
+  const was = LAY; applyLayout();
+  if (was != null && LAY !== was){
+    if (LAY){ // month cards -> year layout: keep the month in view
+      const info = curCardInfo();
+      if (info.y !== curYear()) setCurYear(info.y);
+      renderDesk(false); updateTitles(); fitHeaders();
+      const lb = document.querySelector('#desk .mlabel[data-k="'+mkey(info.y, info.m)+'"]');
+      if (lb && info.m > 2){ const r = lb.getBoundingClientRect(); window.scrollTo(0, r.top + window.scrollY - stickyH() - r.height); }
+    } else { // year layout -> month cards
+      const v = deskVisibleMonth();
+      window.scrollTo(0, 0);
+      renderMob(false); updateTitles();
+      if (v && (v.y !== curYear() || v.m > 0)) mobGoToMonth(v.y, v.m, false);
+    }
+  } else if (!LAY) scrollToCard(curCard, false);
+  fitHeaders();
+}
+function toggleView(){
+  const target = !yearLay();
+  S.view = target === autoYear() ? 'auto' : (target ? 'year' : 'month');
+  persist(); relayout(); refreshSettings();
+}
+
 /* ========================= APPLY / RENDER ========================= */
 function applyTheme(){
   const dark = S.theme==='dark' || (S.theme==='auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -1982,12 +2189,13 @@ function render(keepCard){
   clearCache();
   try { getYear(curYear()); } catch(e){ console.error(e); document.getElementById('desk').innerHTML = document.getElementById('mob').innerHTML = '<div class="err">'+esc(t('engineErr'))+'<br><small>'+esc(e.message)+'</small></div>'; return; }
   document.documentElement.lang = S.lang; document.documentElement.dir = S.lang==='ar' ? 'rtl' : 'ltr';
-  renderDesk(keepCard); renderMob(keepCard); updateTitles();
+  applyLayout();
+  renderDesk(keepCard); renderMob(keepCard); updateTitles(); fitHeaders();
   if (upc.classList.contains('on')) renderPanel();
 }
 function jumpYear(delta){
   const y = Math.max(MINY(), Math.min(MAXY(), curYear()+delta));
-  if (isDesk()) deskScrollToYear(y, true);
+  if (yearLay()) deskScrollToYear(y, true);
   else mobGoToMonth(y, 0, true);
 }
 function switchMode(mode){
@@ -2003,7 +2211,7 @@ function switchMode(mode){
 function goToDate(iso){
   focusIso = iso;
   const y = yearOfIso(iso);
-  if (isDesk()){
+  if (yearLay()){
     if (S.oneYear){ if (y !== curYear()){ setCurYear(y); renderDesk(false); updateTitles(); } }
     else if (y < DR.from-1 || y > DR.to+1){ setCurYear(y); render(false); } else deskEnsure(y);
     const el = document.querySelector('#desk .cell[data-iso="'+iso+'"]');
@@ -2020,6 +2228,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]');
   if (a){
     const act = a.dataset.act;
+    if (a.classList.contains('scut')) closeSettings();
     switch (act){
       case 'next': return jumpYear(1);
       case 'prev': return jumpYear(-1);
@@ -2052,6 +2261,7 @@ document.addEventListener('click', e => {
       case 'modeG': return switchMode('gregorian');
       case 'today': return goToday();
       case 'print': return window.print();
+      case 'view': return toggleView();
       case 'settings': return openSettings();
       case 'closeSet': return closeSettings();
       case 'closePop': return closePop();
@@ -2059,7 +2269,7 @@ document.addEventListener('click', e => {
         const iso = a.dataset.iso, v = act==='saveNote' ? (document.getElementById('noteTa').value||'').trim() : '';
         if (v) NOTES[iso] = v; else delete NOTES[iso];
         saveJSON(LS_NOTES, NOTES); closePop(); render(true);
-        const el = document.querySelector((window.innerWidth>=1000?'#desk .cell':'#mob .md')+'[data-iso="'+iso+'"]'); if (el) el.focus({preventScroll:true});
+        const el = document.querySelector((yearLay()?'#desk .cell':'#mob .md')+'[data-iso="'+iso+'"]'); if (el) el.focus({preventScroll:true});
         return;
       }
       case 'adjPrev': adjYear--; return refreshSettings(selOf(a));
@@ -2073,6 +2283,7 @@ document.addEventListener('click', e => {
     const k = setB.dataset.set; let v = setB.dataset.val; const sel = selOf(setB);
     if (k==='weekStart') v = +v;
     if (k==='mode'){ switchMode(v); return refreshSettings(sel); }
+    if (k==='view'){ S.view = v; persist(); relayout(); return refreshSettings(sel); }
     if (k==='lang' && v!==S.lang){ S.numH = v==='en' ? 'latn' : 'arab'; }
     S[k] = v; persist(); render(true); return refreshSettings(sel);
   }
@@ -2086,7 +2297,7 @@ document.addEventListener('click', e => {
   if (lg){ const k = lg.dataset.lg, isSea = /^(summer|autumn|winter|spring)$/.test(k);
     const on = isSea ? (S.layers.seasons && S.layers[k]!==false) : S.layers[k]!==false;
     S.layers[k] = !on; if (isSea && !on) S.layers.seasons = true;
-    persist(); render(true); refreshSettings(); const b = document.querySelector((isDesk()?'#desk':'#mob')+' [data-lg="'+k+'"]'); b && b.focus({preventScroll:true}); return; }
+    persist(); render(true); refreshSettings(); const b = document.querySelector((yearLay()?'#desk':'#mob')+' [data-lg="'+k+'"]'); b && b.focus({preventScroll:true}); return; }
   const upf = e.target.closest('[data-upf]');
   const ags = e.target.closest('[data-ags]');
   if (ags){ AG_SCOPE = ags.dataset.ags; renderAgenda(); const b = upc.querySelector('[data-ags="'+AG_SCOPE+'"]'); b && b.focus(); return; }
@@ -2144,7 +2355,9 @@ document.addEventListener('keydown', e => {
 });
 window.addEventListener('hashchange', () => { if (readHash()){ persist(); render(false); } });
 if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.theme==='auto') applyTheme(); });
-let rsTo; window.addEventListener('resize', () => { clearTimeout(rsTo); rsTo = setTimeout(()=>scrollToCard(curCard,false), 150); });
+let rsTo; window.addEventListener('resize', () => { clearTimeout(rsTo); rsTo = setTimeout(relayout, 120); });
+window.addEventListener('orientationchange', () => { clearTimeout(rsTo); rsTo = setTimeout(relayout, 250); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHeaders);
 let scRaf = 0; window.addEventListener('scroll', () => { if (scRaf) return; scRaf = requestAnimationFrame(() => { scRaf = 0; onDeskScroll(); }); }, {passive:true});
 
 /* month selection by mouse (click / drag / shift / ctrl) */
