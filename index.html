@@ -366,8 +366,13 @@ html[data-theme="dark"] .dhead .hb:hover{background:rgba(255,255,255,.18)}
 .dhead.c2 .tchk{padding:0 9px;font-size:13px}
 /* mobile (month layout) header: 2 rows as before; row 2 may compact/overflow */
 .mhead{--hbs:44px}
-.mttl b{display:flex;justify-content:center}
+.mttl b{display:flex;justify-content:center;flex-wrap:wrap;column-gap:.25em;font-size:clamp(16px,5.2vw,22px);line-height:1.2;white-space:normal;overflow:visible;text-overflow:clip;text-align:center}
+.mttl b .tbase{overflow:visible;text-overflow:clip;white-space:nowrap}
 .mrow2 .mic{flex:none}
+.mrow2 .mchk,.mrow2 .js-view{display:none!important}
+.mrow2 .mtoday{margin-inline-end:auto}
+.mttl{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:8px;row-gap:3px}
+.mttl small{margin-top:0;white-space:nowrap}
 .mrow2.c2 .mseg button{font-size:13px}
 .mrow2.c2 .mtoday{padding:0;width:44px;display:grid;place-items:center}
 .mtoday .ico{display:none} .mrow2.c2 .mtoday .ico{display:block} .mrow2.c2 .mtoday .lbl{display:none}
@@ -1773,12 +1778,12 @@ function renderMob(keepCard){
   if (keepM && keepM.y !== cur) keepM = null;
   MY = []; if (S.oneYear) MY.push(cur); else for (let y=Math.max(MINY(),cur-1); y<=Math.min(MAXY(),cur+1); y++) MY.push(y);
   let h = '<header class="mhead"><div class="mrow">'
-    + '<button class="mic js-theme" data-act="theme" aria-label="'+t('themeL')+'">'+themeIcon()+'</button>'
     + '<button class="mttl" data-act="next" aria-label="'+t('next')+'"><b class="js-tmain">'+titleHTML()+'</b><small class="js-tsub">'+esc(subLabel())+'</small></button>'
-    + '<button class="mic" data-act="agenda" aria-label="'+esc(t('agenda'))+'">'+ICON.list+'</button>'
-    + '<button class="mic" data-act="upcoming" aria-label="'+t('upTitle')+'">'+ICON.bell+'</button>'
     + '</div><div class="mrow2 hbar">' + modeSeg('mseg', 1)
     + '<button class="mtoday" data-act="today" data-prio="8" aria-label="'+esc(t('today'))+'" title="'+esc(t('today'))+'">'+ICON.today+todayLbl()+'</button>'
+    + '<button class="mic" data-act="agenda" aria-label="'+esc(t('agenda'))+'" title="'+esc(t('agenda'))+'">'+ICON.list+'</button>'
+    + '<button class="mic" data-act="upcoming" aria-label="'+t('upTitle')+'" title="'+t('upTitle')+'">'+ICON.bell+'</button>'
+    + '<button class="mic js-theme" data-act="theme" aria-label="'+t('themeL')+'" title="'+t('themeL')+'">'+themeIcon()+'</button>'
     + '<label class="mchk" data-prio="3" title="'+esc(t('oneYear'))+'"><input type="checkbox" data-opt="oneYear" '+(S.oneYear?'checked':'')+' aria-label="'+esc(t('oneYear'))+'">'+esc(t('oneYearS'))+'</label>'
     + '<button class="mic js-view" data-act="view" data-prio="4" aria-label="'+esc(t('toYear'))+'" title="'+esc(t('toYear'))+'">'+ICON.grid+'</button>'
     + '<button class="mic" data-act="settings" aria-label="'+t('settings')+'" title="'+t('settings')+'">'+ICON.gear+'</button>'
