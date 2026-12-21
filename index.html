@@ -1395,7 +1395,7 @@ const T = {
     instAnd:['افتح رابط التقويم في متصفح Chrome.','اضغط القائمة ⋮ أعلى الشاشة.','اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».'],
     instDesk:['افتح رابط التقويم في متصفح Chrome أو Edge.','في Chrome: القائمة ⋮ ← «حفظ ومشاركة» ← «إنشاء اختصار…» وفعّل «فتح كنافذة» ثم «إنشاء».','في Edge: القائمة … ← «التطبيقات» ← «تثبيت هذا الموقع كتطبيق».','سيظهر التقويم على سطح المكتب ويفتح في نافذة مستقلة كأي تطبيق.'],
     view:'طريقة العرض', vAuto:'تلقائي', vYear:'سنوي (الطويل)', vMonth:'شهري', vHint:'تلقائي: العرض السنوي الطويل على الشاشات العريضة وعند تدوير الجوال أفقيًا، والشهري في الوضع العمودي.', toYear:'العرض السنوي', toMonth:'العرض الشهري', shortcuts:'اختصارات', scutHint:'أزرار أُخفيت من الشريط العلوي لضيق المساحة:',
-    instClaudeApp:'إذا كنت داخل تطبيق Claude على الجوال: انسخ رابط الصفحة وافتحه في المتصفح أولًا.'
+    instNow:'تثبيت الآن', instOr:'أو ثبّته يدويًا:'
   },
   en:{ hijriCal:'Hijri Calendar', gregCal:'Gregorian Calendar', hSuf:' AH', gSuf:'', hijri:'Hijri', greg:'Gregorian', today:'Today',
     next:'Next year', prev:'Previous year', settings:'Settings', print:'Print', close:'Close',
@@ -1425,7 +1425,7 @@ const T = {
     instAnd:['Open the calendar link in Chrome.','Tap the ⋮ menu.','Choose “Add to Home screen” or “Install app”.'],
     instDesk:['Open the calendar link in Chrome or Edge.','Chrome: ⋮ menu → “Save and share” → “Create shortcut…”, tick “Open as window”, then “Create”.','Edge: … menu → “Apps” → “Install this site as an app”.','The calendar then appears on your desktop and opens in its own window, like any app.'],
     view:'View', vAuto:'Auto', vYear:'Year (long)', vMonth:'Month', vHint:'Auto: the long year view on wide screens and when a phone is turned sideways; the month view in portrait.', toYear:'Year view', toMonth:'Month view', shortcuts:'Shortcuts', scutHint:'Buttons hidden from the top bar for lack of space:',
-    instClaudeApp:'Inside the Claude mobile app? Copy the page link and open it in your browser first.'
+    instNow:'Install now', instOr:'Or install it manually:'
   }
 };
 
@@ -2029,17 +2029,30 @@ function dismissRem(id){
 }
 
 /* ========================= INSTALL PROMPT ========================= */
+/* ---- official install prompt (Android Chrome / Samsung Internet / Edge) ---- */
+let deferredPrompt = null;
+const isStandalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch(e){ return false; } };
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; if (instEl.classList.contains('on')) showInstall(); });
+window.addEventListener('appinstalled', () => { deferredPrompt = null; try { localStorage.setItem(LS_INST,'never'); } catch(e){} if (instEl.classList.contains('on')) hideInstall(true); });
+async function installNow(){
+  if (!deferredPrompt) return;
+  const dp = deferredPrompt; deferredPrompt = null;
+  try { dp.prompt(); const r = await dp.userChoice; if (r && r.outcome === 'accepted'){ try { localStorage.setItem(LS_INST,'never'); } catch(e){} hideInstall(true); return; } } catch(e){}
+  if (instEl.classList.contains('on')) showInstall();
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|anthropic/.test(location.hostname)){
+  window.addEventListener('load', () => { navigator.serviceWorker.register('service-worker.js').catch(()=>{}); });
+}
 const instEl = document.createElement('div'); instEl.className = 'modal'; instEl.id = 'inst';
 instEl.setAttribute('role','dialog'); instEl.setAttribute('aria-modal','true'); instEl.setAttribute('aria-labelledby','instTitle');
 document.body.appendChild(instEl);
 let instLast = null;
 function platform(){ const ua = navigator.userAgent||''; if (/iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios'; if (/Android/i.test(ua)) return 'and'; return 'desk'; }
 function showInstall(){
-  if (platform()==='desk') return; // install guide is for iPhone / Android only
+  if (platform()==='desk' || isStandalone()) return; // install guide is for iPhone / Android only
   const p = platform(), steps = t(p==='ios' ? 'instIOS' : p==='and' ? 'instAnd' : 'instDesk');
   instEl.innerHTML = '<div class="box"><h2 id="instTitle"><img src="'+(document.querySelector('link[rel=apple-touch-icon]')||{}).href+'" alt="">'+esc(t('instTitle'))+'</h2><p>'+esc(t('instSub'))+'</p>'
-    + '<p class="plat">'+esc(t('instPlat'))+'</p><ol>'+steps.map(x => '<li>'+esc(x)+'</li>').join('')+'</ol>'
-    + (p!=='desk' ? '<p class="tip">'+esc(t('instClaudeApp'))+'</p>' : '')
+    + (deferredPrompt ? '<button class="btn" style="width:100%;margin:10px 0 4px" data-act="installNow">'+esc(t('instNow'))+'</button><p class="plat">'+esc(t('instOr'))+'</p>' : '<p class="plat">'+esc(t('instPlat'))+'</p>')+'<ol>'+steps.map(x => '<li>'+esc(x)+'</li>').join('')+'</ol>'
     + '<div class="row"><button class="btn" data-act="instLater">'+esc(t('instLater'))+'</button><button class="btn ghost" data-act="instNever">'+esc(t('instNever'))+'</button></div></div>';
   instLast = document.activeElement; instEl.classList.add('on');
   setTimeout(()=>{ const b = instEl.querySelector('.btn'); b && b.focus(); }, 30);
@@ -2262,6 +2275,7 @@ document.addEventListener('click', e => {
       case 'agenda': return openUpcoming('ag');
       case 'clearSel': SEL.clear(); SEL_ANCHOR = null; return applySel();
       case 'install': return showInstall();
+      case 'installNow': return installNow();
       case 'instLater': return hideInstall(false);
       case 'instNever': return hideInstall(true);
       case 'remOk': return dismissRem(a.dataset.id);
