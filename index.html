@@ -2035,6 +2035,7 @@ document.body.appendChild(instEl);
 let instLast = null;
 function platform(){ const ua = navigator.userAgent||''; if (/iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios'; if (/Android/i.test(ua)) return 'and'; return 'desk'; }
 function showInstall(){
+  if (platform()==='desk') return; // install guide is for iPhone / Android only
   const p = platform(), steps = t(p==='ios' ? 'instIOS' : p==='and' ? 'instAnd' : 'instDesk');
   instEl.innerHTML = '<div class="box"><h2 id="instTitle"><img src="'+(document.querySelector('link[rel=apple-touch-icon]')||{}).href+'" alt="">'+esc(t('instTitle'))+'</h2><p>'+esc(t('instSub'))+'</p>'
     + '<p class="plat">'+esc(t('instPlat'))+'</p><ol>'+steps.map(x => '<li>'+esc(x)+'</li>').join('')+'</ol>'
@@ -2107,7 +2108,7 @@ function renderSettings(){
     ? '<p><b>'+t('sources')+':</b></p><ul>'+DATA.sources.map(s=>'<li>'+(s.url?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.title||s.url)+'</a>':esc(s.title))+'</li>').join('')+'</ul>'
     : '<p style="color:var(--muted)">'+t('noData')+'</p>';
   h += '<div class="sec"><h3>'+t('about')+' <small>About</small></h3>'
-    + '<button class="btn" style="width:100%" data-act="install">'+ICON.cal+' '+esc(t('install'))+'</button>'
+    + (platform()==='desk' ? '' : '<button class="btn" style="width:100%" data-act="install">'+ICON.cal+' '+esc(t('install'))+'</button>')
     + '<div class="card"><h4>'+t('appName')+'</h4>'+row(t('version'),APP_INFO.version)+row(t('method'),t('methodV'))+(E.usingUmmAlQura===false?'<div class="warn">'+t('noUQ')+'</div>':'')
       + row(t('seasonsM'),t('seasonsV'))+src+row(t('updated'),DATA&&DATA.updated)+'</div>'
     + '<div class="card"><h4>'+t('original')+'</h4><p><b>'+esc(en?O.nameEn:O.nameAr)+'</b> — '+esc(en?O.nameAr:O.nameEn)+'</p>'
