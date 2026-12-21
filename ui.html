@@ -480,6 +480,20 @@ html.lay-year #desk{display:block} html.lay-year #mob{display:none}
   .dfoot{margin:1mm 0 0;font-size:6pt}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important} .cell.today::after,.md.today::after{animation-duration:9s}}
+
+.rothint{position:fixed;inset:auto 0 calc(env(safe-area-inset-bottom) + 18px) 0;margin:auto;z-index:92;width:min(320px,calc(100vw - 32px));background:rgba(20,28,48,.94);color:#fff;border-radius:22px;padding:18px 16px 14px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35);display:none;font-weight:700}
+.rothint.on{display:block;animation:rhIn .35s ease-out}
+@keyframes rhIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.rothint svg{width:96px;height:96px;display:block;margin:0 auto 6px;overflow:visible}
+.rothint .ph{transform-origin:48px 48px;animation:rhSpin 2.6s ease-in-out infinite}
+.rothint .ar{transform-origin:48px 48px;animation:rhArrow 2.6s ease-in-out infinite}
+@keyframes rhSpin{0%,15%{transform:rotate(0)}45%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@keyframes rhArrow{0%,15%{opacity:1}40%,100%{opacity:0}}
+.rothint b{display:block;font-size:16px;margin-bottom:2px}
+.rothint small{display:block;font-size:13px;opacity:.8;font-weight:500}
+.rothint .rx{position:absolute;top:8px;inset-inline-end:8px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:16px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.rothint .ph{animation:none;transform:rotate(-90deg)}.rothint .ar{animation:none;opacity:0}}
+@media print{.rothint{display:none!important}}
 </style>
 </head>
 <body>
@@ -727,7 +741,13 @@ function updateTitles(){
 const COLS = 37;
 let DR = { from:0, to:0 };
 /* layout decision: year (long) layout vs month cards */
-const autoYear = () => window.innerWidth >= 1000 || (window.innerWidth > window.innerHeight && window.innerWidth >= 560);
+const isLandscape = () => {
+  try { if (window.matchMedia && matchMedia('(orientation: landscape)').matches) return true; } catch(e){}
+  try { const o = screen.orientation && screen.orientation.type; if (o && o.indexOf('landscape') === 0) return true; } catch(e){}
+  return window.innerWidth > window.innerHeight;
+};
+const vw = () => Math.max(window.innerWidth || 0, document.documentElement.clientWidth || 0);
+const autoYear = () => vw() >= 1000 || (isLandscape() && vw() >= 480);
 const wantYear = () => S.view==='year' || (S.view!=='month' && autoYear());
 let LAY = null;
 function applyLayout(){ LAY = wantYear(); const c = document.documentElement.classList; c.toggle('lay-year', LAY); c.toggle('lay-month', !LAY); }
@@ -1521,6 +1541,9 @@ window.addEventListener('hashchange', () => { if (readHash()){ persist(); render
 if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.theme==='auto') applyTheme(); });
 let rsTo; window.addEventListener('resize', () => { clearTimeout(rsTo); rsTo = setTimeout(relayout, 120); });
 window.addEventListener('orientationchange', () => { clearTimeout(rsTo); rsTo = setTimeout(relayout, 250); });
+try { matchMedia('(orientation: landscape)').addEventListener('change', () => { clearTimeout(rsTo); rsTo = setTimeout(relayout, 200); }); } catch(e){}
+try { screen.orientation && screen.orientation.addEventListener('change', () => { clearTimeout(rsTo); rsTo = setTimeout(relayout, 250); }); } catch(e){}
+if (window.visualViewport) visualViewport.addEventListener('resize', () => { clearTimeout(rsTo); rsTo = setTimeout(relayout, 150); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHeaders);
 let scRaf = 0; window.addEventListener('scroll', () => { if (scRaf) return; scRaf = requestAnimationFrame(() => { scRaf = 0; onDeskScroll(); }); }, {passive:true});
 
@@ -1551,6 +1574,41 @@ setInterval(checkReminders, 30000);
   try { st = localStorage.getItem(LS_INST); } catch(e){}
   try { seen = sessionStorage.getItem('hgcal.inst.session')==='1'; sessionStorage.setItem('hgcal.inst.session','1'); } catch(e){}
   if (st !== 'never' && !seen) showInstall();
+})();
+/* ---- rotate-phone hint (touch devices, portrait month view) ---- */
+(function(){
+  const LS_ROT = 'hgcal.rotated.v1';
+  const touch = (navigator.maxTouchPoints||0) > 0 || (window.matchMedia && matchMedia('(pointer:coarse)').matches);
+  if (!touch) return;
+  const el = document.createElement('div'); el.className = 'rothint'; el.setAttribute('role','status');
+  document.body.appendChild(el);
+  const txt = () => S.lang==='en'
+    ? ['Rotate your phone','to see the whole year at a glance','Dismiss']
+    : ['لفّ الجوال بالعرض','لعرض السنة كاملة بالتصميم السنوي','إغلاق'];
+  function draw(){ const [a,b,c] = txt();
+    el.innerHTML = '<button class="rx" aria-label="'+c+'">✕</button>'
+      + '<svg viewBox="0 0 96 96" aria-hidden="true"><g class="ph"><rect x="30" y="14" width="36" height="68" rx="7" fill="none" stroke="#fff" stroke-width="4"/><rect x="36" y="22" width="24" height="46" rx="2" fill="#7c9fe0"/><circle cx="48" cy="75" r="2.6" fill="#fff"/></g>'
+      + '<g class="ar"><path d="M78 30 A34 34 0 0 1 74 70" fill="none" stroke="#ffb703" stroke-width="4" stroke-linecap="round"/><path d="M66 64 L74 72 L80 62" fill="none" stroke="#ffb703" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>'
+      + '<b>'+a+'</b><small>'+b+'</small>';
+  }
+  let shown = 0, timer = null;
+  const rotatedBefore = () => { try { return localStorage.getItem(LS_ROT)==='1'; } catch(e){ return false; } };
+  const eligible = () => !yearLay() && S.view==='auto' && !isLandscape()
+    && !document.querySelector('.modal.on') && !document.querySelector('.drawer.on') && !document.querySelector('.pop.on');
+  function hide(){ el.classList.remove('on'); }
+  function show(){
+    if (shown >= 2 || rotatedBefore()) return;
+    if (!eligible()){ timer = setTimeout(show, 4000); return; }
+    draw(); el.classList.add('on'); shown++;
+    clearTimeout(timer); timer = setTimeout(hide, 7000);
+    if (shown === 1) setTimeout(() => { if (!rotatedBefore()) show(); }, 60000);
+  }
+  el.addEventListener('click', hide);
+  // once the user has rotated into the year layout, stop hinting
+  const mark = () => { if (yearLay() && isLandscape()){ try { localStorage.setItem(LS_ROT,'1'); } catch(e){} hide(); } };
+  window.addEventListener('resize', () => setTimeout(mark, 400));
+  window.addEventListener('orientationchange', () => setTimeout(mark, 500));
+  timer = setTimeout(show, 3000);
 })();
 })();
 </script>
