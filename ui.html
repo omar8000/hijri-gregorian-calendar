@@ -195,6 +195,10 @@ html[data-theme="dark"] .mtoday{background:var(--paper);color:var(--ink)}
 .mev{list-style:none;margin:0;padding:6px 14px 14px;border-top:1px solid var(--soft);font-size:14px}
 .mev li{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--soft)}
 .mev li:last-child{border-bottom:0}
+.mev li.lgev{border-bottom:0;padding:3px 0}
+.mevb{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;padding:7px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.18);cursor:pointer;font-weight:700}
+.mevb:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.mevb.off{opacity:.42} .mevb.off span:last-child{text-decoration:line-through;text-decoration-thickness:2px}
 .mev .dt{min-width:84px;font-weight:800;color:var(--accent);font-size:13px}
 .mlegend{display:flex;flex-wrap:wrap;gap:8px 14px;padding:4px 18px 10px;font-size:12px;color:var(--muted)}
 .mlegend{flex-direction:column;align-items:stretch}
@@ -202,6 +206,7 @@ html[data-theme="dark"] .mtoday{background:var(--paper);color:var(--ink)}
 .mlegend .lgi{flex-direction:row;gap:5px;min-height:36px}
 .mlegend .lgi i.bx{width:14px;height:14px;border-radius:4px;border:0}
 .mlegend .lgi i.ln{width:22px;height:4px;order:0}
+@media (orientation:portrait){ #mob .mlegend{display:none} }
 .mev li.nt span:last-child{color:#c06800;font-weight:700}
 .upc .upf{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px;border-bottom:1px solid var(--soft)}
 .upf button{border:1px solid var(--soft);background:var(--bg);border-radius:16px;height:34px;padding:0 12px;font-weight:700;font-size:13px;cursor:pointer}
@@ -521,6 +526,61 @@ html.lay-year #desk{display:block} html.lay-year #mob{display:none}
 .legend .lgrow.tight3,.legend .lgrow.tight4{gap:4px}
 .legend .lgrow.tight4 .lgi:has(i.bx){flex:0 1 auto;padding:6px 7px;font-size:.92em}
 .legend .lgrow.tight3 .lgi:has(i.bx){flex:0 1 auto;padding:6px 7px;font-size:.92em}
+/* ===== my events (custom categories) + coloured notes ===== */
+.cu{background:var(--cu)!important;color:var(--cuink)!important} .cu *{color:var(--cuink)!important}
+.legend .lgi.cust span{color:var(--cuink)} .legend .lgi.cust i.bx{border-color:rgba(0,0,0,.35)}
+.lgi.cust bdi{unicode-bidi:isolate}
+.lgedit{all:unset;box-sizing:border-box;flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;border:1.5px dashed var(--grid);color:var(--ink);cursor:pointer}
+.lgedit svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.lgedit:hover{background:var(--soft);border-style:solid} .lgedit:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.mlegend .lgedit{width:36px;height:36px}
+html.lay-year .legend .lgedit{width:26px;height:26px}
+@media (pointer:coarse){ .lgedit,html.lay-year .legend .lgedit{width:44px;height:44px;margin-block:-8px} }
+.cbox{max-width:480px!important;padding:18px!important;position:relative}
+.cbox .close{position:absolute;top:12px;inset-inline-end:12px;width:40px;height:40px;border-radius:50%;border:0;background:var(--soft);cursor:pointer;font-size:18px}
+.cbox h2{padding-inline-end:48px;font-size:20px!important}
+.cul{list-style:none;margin:10px 0;padding:0}
+.cul li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--bg);margin-bottom:6px}
+.cul .sw2{flex:none;width:22px;height:22px;border-radius:6px;border:1px solid rgba(0,0,0,.25)}
+.cul .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cul .tx b{font-size:15px;overflow-wrap:anywhere} .cul .tx small{font-size:12px;color:var(--muted);font-weight:700}
+.cul .ib{flex:none;width:40px;height:40px;border-radius:10px;border:0;background:var(--paper);cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.cul .ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cul .ib.del{color:#d33}
+.cul li.cfm{flex-wrap:wrap;background:color-mix(in srgb,#d33 10%,var(--paper));border:1px solid #d33}
+.cul li.cfm p{flex:1 1 100%;margin:0;color:var(--ink);font-weight:700;font-size:14px}
+.cul li.cfm .btn{flex:1;height:40px}
+.cul .empty{background:none;color:var(--muted);font-size:14px;justify-content:center}
+.cform{background:var(--bg);border-radius:14px;padding:12px;margin-top:8px}
+.cform .lb{display:block;font-weight:800;font-size:13px;margin:10px 0 4px}
+.cform .lb:first-child{margin-top:0}
+.cform input[type=text],.cform input[type=date],.cform input[type=number]{height:42px;width:100%;border-radius:10px;border:1px solid var(--grid);background:var(--paper);color:var(--ink);padding:0 10px;font:inherit;font-size:16px;min-width:0}
+.cform input[aria-invalid="true"]{border-color:#d33;box-shadow:0 0 0 1px #d33}
+.cform input[type=number]{width:110px}
+.cform .hj{font-size:12px;color:var(--muted);font-weight:700;margin-top:3px;min-height:1em}
+.cform .cerr{font-size:13px;color:#d33;font-weight:700;margin-top:3px}
+.cform .cerr:empty{display:none}
+html[data-theme="dark"] .cform .cerr,html[data-theme="dark"] .cul .ib.del{color:#ff7b7b}
+.cform .sseg{margin:2px 0 6px}
+.cform .prow .btn{flex:1}
+.swr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.swb{all:unset;box-sizing:border-box;width:32px;height:32px;border-radius:9px;cursor:pointer;border:1px solid rgba(0,0,0,.25);display:grid;place-items:center;position:relative}
+.swb[aria-pressed="true"]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+.swb[aria-pressed="true"]::after{content:"✓";font-weight:900;font-size:15px;color:var(--cuink,#111)}
+.swb:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.swb.none{width:auto;padding:0 10px;font-size:12px;font-weight:800;background:var(--paper);color:var(--ink);border-style:dashed}
+.swb.none[aria-pressed="true"]::after{content:none}
+.swpick{position:relative;width:32px;height:32px;border-radius:9px;overflow:hidden;border:1px dashed var(--grid);display:grid;place-items:center;cursor:pointer;background:conic-gradient(#e63946,#e9c46a,#6a994e,#3a86ff,#8338ec,#e63946)}
+.swpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.swpick.on{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+.swpick:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+@media (pointer:coarse){ .swb,.swpick{width:44px;height:44px} .swb.none{width:auto} .cul .ib{width:44px;height:44px} }
+.evl li .sq,.mev .sq{margin-inline-end:6px}
+.upi i.ring{box-shadow:0 0 0 2px var(--paper),0 0 0 3px currentColor}
+@media print{ .lgedit{display:none!important} }
+html[data-theme="dark"] .legend .lgi.cust i.bx{border-color:rgba(255,255,255,.35)}
+.pop div.lb{font-weight:800;font-size:13px;margin:10px 0 6px}
+.penic{display:inline-grid;width:18px;height:18px}.penic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <script>
 (function(){
@@ -541,7 +601,7 @@ html.lay-year #desk{display:block} html.lay-year #mob{display:none}
     if(busy) return; busy=true;
     document.querySelectorAll('.legend .lgrow').forEach(function(r){ if(r.querySelector('i.bx')) r.classList.add('bxrow'); });
     document.querySelectorAll('.legend .lgi span').forEach(function(s){
-      if(s.children.length||s.classList.contains('lgw')) return;
+      if(s.children.length||s.classList.contains('lgw')||s.classList.contains('lgs')) return;
       var t=s.textContent;
       if(!/(^|\s)يوم\s/.test(t) && !/\sالسعودي/.test(t)) return;
       s.innerHTML=esc(t).replace(/(^|\s)يوم\s+/,'$1<span class="lgw">يوم </span>').replace(/(\s+السعودية?)(?=\s|$)/,'<span class="lgs">$1</span>');
@@ -605,14 +665,17 @@ const T = {
     upcoming:'القادم', upTitle:'المناسبات القادمة', fAll:'الكل', fHol:'الإجازات', fSchool:'الدراسة', fOcc:'المناسبات', fSal:'الرواتب', fNote:'ملاحظاتي',
     until:'حتى', left:'المتبقي', ongoing:'جارية الآن', now:'الآن', nothingUp:'لا يوجد شيء قادم', noNotes:'لا توجد ملاحظات قادمة — اضغط على أي يوم لإضافة ملاحظة.',
     upHint:'اضغط على أي عنصر للانتقال إلى يومه في التقويم. ملاحظاتك وتنبيهاتك تظهر هنا أيضًا.', themeL:'الوضع الليلي / النهاري',
-    fMine:'ملاحظاتي وتنبيهاتي', oneYear:'السنة الحالية فقط', oneYearS:'سنة واحدة', agenda:'الأجندة', agTitle:'أجندة الأشهر المحددة', agHint:'لتحديد الأشهر: اضغط على اسم الشهر، أو اسحب بالماوس على عدة أشهر، أو Shift/Ctrl للإضافة، أو اضغط على عمود السنة لتحديد السنة كاملة. Esc يلغي التحديد.', agNoSel:'لم تحدد أشهرًا — هذه أجندة الشهر الحالي.', clearSel:'إلغاء التحديد', agYear:'السنة كاملة', agMonth:'هذا الشهر',
+    fMine:'ملاحظاتي وتنبيهاتي', oneYear:'السنة الحالية فقط', oneYearS:'السنة الحالية', agenda:'الأجندة', agTitle:'أجندة الأشهر المحددة', agHint:'لتحديد الأشهر: اضغط على اسم الشهر، أو اسحب بالماوس على عدة أشهر، أو Shift/Ctrl للإضافة، أو اضغط على عمود السنة لتحديد السنة كاملة. Esc يلغي التحديد.', agNoSel:'لم تحدد أشهرًا — هذه أجندة الشهر الحالي.', clearSel:'إلغاء التحديد', agYear:'السنة كاملة', agMonth:'هذا الشهر',
     addNote:'إضافة ملاحظة', editNote:'تعديل الملاحظة', addRem:'إضافة تنبيه', remWhen:'متى تريد التنبيه؟', b0:'في نفس اليوم', b1:'قبل يوم', b3:'قبل ٣ أيام', b7:'قبل أسبوع', b30:'قبل شهر', bc:'مخصص', daysBefore:'يوم قبله', at:'الساعة', remText:'نص التنبيه', remSaved:'تم حفظ التنبيه', remDel:'حذف التنبيه', reminders:'التنبيهات', remNote:'تظهر التنبيهات داخل التقويم عند حلول موعدها إذا كان مفتوحًا، وإن فاتت تظهر عند فتحه في المرة القادمة، وتُدرج دائمًا في قائمة «القادم». أما الإشعارات خارج الصفحة فتعتمد على سماح المتصفح بها.', remDue:'تنبيه', remMissed:'تنبيه فائت', ok:'تم', curMonth:'الشهر الحالي', remBefore:'قبل', remSame:'في نفس اليوم', fromD:'من', instPlat:'خطوات التثبيت لجهازك:', selMonth:'تحديد الشهر', remOn:'يوجد تنبيه',
     instTitle:'ثبّت التقويم كتطبيق', instSub:'افتحه بضغطة من سطح المكتب أو الشاشة الرئيسية، مثل أي تطبيق.', instLater:'لاحقًا', instNever:'لا تُظهرها مرة أخرى', install:'تثبيت التطبيق',
     instIOS:['افتح رابط التقويم في متصفح Safari.','اضغط زر المشاركة (المربع مع السهم ⬆︎).','اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».'],
     instAnd:['افتح رابط التقويم في متصفح Chrome.','اضغط القائمة ⋮ أعلى الشاشة.','اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».'],
     instDesk:['افتح رابط التقويم في متصفح Chrome أو Edge.','في Chrome: القائمة ⋮ ← «حفظ ومشاركة» ← «إنشاء اختصار…» وفعّل «فتح كنافذة» ثم «إنشاء».','في Edge: القائمة … ← «التطبيقات» ← «تثبيت هذا الموقع كتطبيق».','سيظهر التقويم على سطح المكتب ويفتح في نافذة مستقلة كأي تطبيق.'],
     view:'طريقة العرض', vAuto:'تلقائي', vYear:'سنوي (الطويل)', vMonth:'شهري', vHint:'تلقائي: العرض السنوي الطويل على الشاشات العريضة وعند تدوير الجوال أفقيًا، والشهري في الوضع العمودي.', toYear:'العرض السنوي', toMonth:'العرض الشهري', shortcuts:'اختصارات', scutHint:'أزرار أُخفيت من الشريط العلوي لضيق المساحة:',
-    instNow:'تثبيت الآن', instOr:'أو ثبّته يدويًا:'
+    instNow:'تثبيت الآن', instOr:'أو ثبّته يدويًا:',
+    myEv:'مناسباتي', custEdit:'إضافة / تعديل مناسباتي', custAdd:'إضافة مناسبة', custNew:'مناسبة جديدة', custEditOne:'تعديل المناسبة', custName:'الاسم', custNamePh:'مثال: إجازتي السنوية', custColor:'اللون', custOther:'لون آخر', custStart:'تاريخ البداية', custDur:'المدة', custByDays:'عدد الأيام', custByEnd:'تاريخ النهاية', custDays:'عدد الأيام', custEnd:'تاريخ النهاية',
+    custErrName:'اكتب اسمًا للمناسبة.', custErrDays:'عدد الأيام يجب أن يكون ١ أو أكثر (حتى ٤٠٠).', custErrEnd:'تاريخ النهاية يجب أن يكون في يوم البداية أو بعده.', custErrStart:'اختر تاريخ البداية.', cancel:'إلغاء', edit:'تعديل',
+    custDelQ:'حذف «{n}»؟ لا يمكن التراجع.', custNone:'لم تضف مناسبات بعد. أضف مناسبتك الأولى، وستظهر بلونها في التقويم وفي المفتاح.', custHint:'تظهر مناسباتك بلونها في التقويم والمفتاح وقائمة «القادم». اضغط على مربعها في المفتاح لإخفائها أو إظهارها.', custSaved:'تم الحفظ', custDeleted:'تم الحذف', custCount:'عدد المناسبات', noteColor:'لون اليوم', noColor:'بدون لون', noteColorHint:'إن اخترت لونًا يُلوَّن اليوم به بدل النقطة.', hijriEq:'يوافق', custWord:'مناسبة شخصية'
   },
   en:{ hijriCal:'Hijri Calendar', gregCal:'Gregorian Calendar', hSuf:' AH', gSuf:'', hijri:'Hijri', greg:'Gregorian', today:'Today',
     next:'Next year', prev:'Previous year', settings:'Settings', print:'Print', close:'Close',
@@ -635,14 +698,17 @@ const T = {
     upcoming:'Upcoming', upTitle:'Coming up', fAll:'All', fHol:'Holidays', fSchool:'School', fOcc:'Occasions', fSal:'Salaries', fNote:'My notes',
     until:'until', left:'left', ongoing:'Happening now', now:'Now', nothingUp:'Nothing coming up', noNotes:'No upcoming notes — tap any day to add one.',
     upHint:'Tap an item to jump to its day. Your notes and reminders show up here too.', themeL:'Dark / light mode',
-    fMine:'My notes & reminders', oneYear:'Current year only', oneYearS:'One year', agenda:'Agenda', agTitle:'Agenda for selected months', agHint:'To select months: click a month name, drag over several, use Shift/Ctrl to add, or click the year column for the whole year. Esc clears.', agNoSel:'No months selected — showing the current month.', clearSel:'Clear selection', agYear:'Whole year', agMonth:'This month',
+    fMine:'My notes & reminders', oneYear:'Current year only', oneYearS:'This year', agenda:'Agenda', agTitle:'Agenda for selected months', agHint:'To select months: click a month name, drag over several, use Shift/Ctrl to add, or click the year column for the whole year. Esc clears.', agNoSel:'No months selected — showing the current month.', clearSel:'Clear selection', agYear:'Whole year', agMonth:'This month',
     addNote:'Add note', editNote:'Edit note', addRem:'Add reminder', remWhen:'When should it remind you?', b0:'Same day', b1:'1 day before', b3:'3 days before', b7:'1 week before', b30:'1 month before', bc:'Custom', daysBefore:'days before', at:'at', remText:'Reminder text', remSaved:'Reminder saved', remDel:'Delete reminder', reminders:'Reminders', remNote:'Reminders pop up inside the calendar when they are due if it is open; missed ones show the next time you open it, and they are always listed in Upcoming. System notifications outside the page depend on your browser allowing them.', remDue:'Reminder', remMissed:'Missed reminder', ok:'OK', curMonth:'Current month', remBefore:'before', remSame:'same day', fromD:'from', instPlat:'Steps for your device:', selMonth:'Select month', remOn:'Has a reminder',
     instTitle:'Install the calendar as an app', instSub:'Open it with one tap from your desktop or home screen, like any app.', instLater:'Later', instNever:"Don't show again", install:'Install app',
     instIOS:['Open the calendar link in Safari.','Tap Share (the square with the arrow ⬆︎).','Choose “Add to Home Screen”, then “Add”.'],
     instAnd:['Open the calendar link in Chrome.','Tap the ⋮ menu.','Choose “Add to Home screen” or “Install app”.'],
     instDesk:['Open the calendar link in Chrome or Edge.','Chrome: ⋮ menu → “Save and share” → “Create shortcut…”, tick “Open as window”, then “Create”.','Edge: … menu → “Apps” → “Install this site as an app”.','The calendar then appears on your desktop and opens in its own window, like any app.'],
     view:'View', vAuto:'Auto', vYear:'Year (long)', vMonth:'Month', vHint:'Auto: the long year view on wide screens and when a phone is turned sideways; the month view in portrait.', toYear:'Year view', toMonth:'Month view', shortcuts:'Shortcuts', scutHint:'Buttons hidden from the top bar for lack of space:',
-    instNow:'Install now', instOr:'Or install it manually:'
+    instNow:'Install now', instOr:'Or install it manually:',
+    myEv:'My events', custEdit:'Add / edit my events', custAdd:'Add event', custNew:'New event', custEditOne:'Edit event', custName:'Name', custNamePh:'e.g. My annual leave', custColor:'Colour', custOther:'Other colour', custStart:'Start date', custDur:'Duration', custByDays:'Number of days', custByEnd:'End date', custDays:'Number of days', custEnd:'End date',
+    custErrName:'Enter a name for the event.', custErrDays:'Days must be 1 or more (up to 400).', custErrEnd:'The end date must be on or after the start date.', custErrStart:'Choose a start date.', cancel:'Cancel', edit:'Edit',
+    custDelQ:'Delete “{n}”? This cannot be undone.', custNone:'No events yet. Add your first one and it will show in its colour on the calendar and in the legend.', custHint:'Your events show in their colour on the calendar, in the legend and in Upcoming. Tap a legend box to hide or show it.', custSaved:'Saved', custDeleted:'Deleted', custCount:'Events', noteColor:'Day colour', noColor:'No colour', noteColorHint:'Pick a colour to paint the day instead of showing a dot.', hijriEq:'Hijri:', custWord:'Personal event'
   }
 };
 
@@ -657,6 +723,28 @@ if (!/^(auto|year|month)$/.test(S.view)) S.view = 'auto';
 let NOTES = loadJSON(LS_NOTES, {});
 let REMS = (function(){ const r = loadJSON(LS_REM, []); return Array.isArray(r) ? r : []; })();
 const saveRems = () => saveJSON(LS_REM, REMS);
+/* ---- my events (custom categories) & note colours ---- */
+const LS_CUST = 'hgcal.custom.v1', LS_NCOL = 'hgcal.notecolors.v1';
+const HEX_RE = /^#[0-9a-f]{6}$/i, ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
+const PRESETS = ['#e63946','#f4a261','#e9c46a','#6a994e','#2a9d8f','#3a86ff','#264653','#8338ec','#ff70a6','#8d6e63'];
+let CUST = (function(){ const r = loadJSON(LS_CUST, []); return Array.isArray(r) ? r.filter(c => c && c.id && ISO_RE.test(c.start) && HEX_RE.test(c.color)).map(c => Object.assign({}, c, { days: Math.max(1, Math.min(400, parseInt(c.days,10)||1)), name: String(c.name||'') })) : []; })();
+let NCOL = (function(){ const r = loadJSON(LS_NCOL, {}); const o = {}; Object.keys(r).forEach(k => { if (HEX_RE.test(r[k])) o[k] = r[k]; }); return o; })();
+const saveCust = () => saveJSON(LS_CUST, CUST), saveNcol = () => saveJSON(LS_NCOL, NCOL);
+function inkFor(hex){
+  const ch = i => { const v = parseInt(hex.substr(i,2),16)/255; return v <= .03928 ? v/12.92 : Math.pow((v+.055)/1.055, 2.4); };
+  const L = .2126*ch(1) + .7152*ch(3) + .0722*ch(5);
+  return L < .3 ? '#fff' : '#111'; // white on dark & mid tones (bold digits), dark ink on light colours
+}
+const cuStyle = hex => '--cu:'+hex+';--cuink:'+inkFor(hex);
+const custEnd = c => new Date(Date.parse(c.start+'T12:00:00Z') + (c.days-1)*86400000).toISOString().slice(0,10);
+const custKey = c => 'c_'+c.id;
+const custOn = c => S.layers[custKey(c)] !== false;
+let CUSTIDX = {};
+function buildCustIdx(){
+  CUSTIDX = {};
+  CUST.forEach(c => { if (!custOn(c)) return; let ms = Date.parse(c.start+'T12:00:00Z'); for (let i=0;i<c.days;i++, ms+=86400000) CUSTIDX[new Date(ms).toISOString().slice(0,10)] = c; });
+}
+const noteCol = iso => NOTES[iso] && NCOL[iso] ? NCOL[iso] : null;
 const t = k => (T[S.lang] && k in T[S.lang]) ? T[S.lang][k] : (k in T.ar ? T.ar[k] : k);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -725,6 +813,15 @@ function paintTag(d){
   for (const o of TAG_ORDER) if (v.includes(o)) return o;
   return null;
 }
+// national/founding/flag/salary keep their paint; then a coloured note; then my events; then weekend/eid/school
+function dayPaint(d){
+  const pt = paintTag(d);
+  if (pt && /^(national|founding|flag|salary)$/.test(pt)) return { cls:'b-'+pt, st:'', strong:true };
+  const nc = noteCol(d.iso); if (nc) return { cls:'cu', st:' style="'+cuStyle(nc)+'"', strong:true };
+  const c = CUSTIDX[d.iso]; if (c) return { cls:'cu', st:' style="'+cuStyle(c.color)+'"', strong:true };
+  return { cls: pt ? 'b-'+pt : '', st:'', strong:false };
+}
+const custsOn = iso => CUST.filter(c => custOn(c) && c.start <= iso && iso <= custEnd(c));
 function visibleEvents(d){
   if (!S.layers.events) return [];
   return (d.events||[]).filter(e => layerOn(e.key) && !(e.key==='salary' && !S.layers.salary));
@@ -762,6 +859,8 @@ const ICON = {
   today:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><rect x="10" y="13" width="4" height="4" rx=".5" fill="currentColor"/></svg>',
   grid:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>',
   card:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M5 8h14M9 12h1M14 12h1M9 16h1M14 16h1"/></svg>',
+  pen:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>',
   list:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg>',
   li:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>'
 };
@@ -778,7 +877,10 @@ const seasonItems = () => [['var(--summer)',t('summer'),'summer'],['var(--autumn
 function legendHTML(extra){
   const btn = ([c,l,k], line) => { const on = line ? (S.layers.seasons && S.layers[k]!==false) : S.layers[k]!==false;
     return '<button class="lgi'+(on?'':' off')+'" data-lg="'+k+'" aria-pressed="'+on+'" title="'+esc(l)+'"><i class="'+(line?'ln':'bx')+'" style="background:'+c+'"></i><span>'+esc(l)+'</span></button>'; };
-  return '<div class="lgrow">'+legendItems().map(x=>btn(x,false)).join('')+'</div>'
+  const cbtn = c => { const on = custOn(c);
+    return '<button class="lgi cust'+(on?'':' off')+'" data-lg="'+custKey(c)+'" aria-pressed="'+on+'" title="'+esc(c.name)+'" style="'+cuStyle(c.color)+'"><i class="bx" style="background:'+c.color+'"></i><span><bdi>'+esc(c.name)+'</bdi></span></button>'; };
+  const pen = '<button class="lgedit" data-act="custOpen" aria-label="'+esc(t('custEdit'))+'" title="'+esc(t('custEdit'))+'">'+ICON.pen+'</button>';
+  return '<div class="lgrow">'+legendItems().map(x=>btn(x,false)).join('')+CUST.map(cbtn).join('')+pen+'</div>'
     + '<div class="lgrow">'+seasonItems().map(x=>btn(x,true)).join('')+(extra||'')+'</div>';
 }
 function hbtn(act, icon, label, prio, extra, cls, title, noLbl){
@@ -824,16 +926,16 @@ function yearBlockHTML(y){
     h += '<div class="mlabel'+(cur?' cur':'')+(sel?' sel':'')+'" style="grid-row:'+row+'" data-k="'+k+'" role="button" tabindex="0" aria-pressed="'+sel+'" aria-label="'+esc(t('selMonth')+': '+monthName(M)+' '+yearStr(y)+(cur?' — '+t('curMonth'):''))+'"><div class="mname">'+esc(monthName(M))+' ('+fP(M.index)+')</div><div class="mspans">'+spans+'</div></div>';
     h += '<div class="rowsep'+(cur?' cur':'')+(sel?' sel':'')+'" style="grid-row:'+row+'" data-k="'+k+'"></div>';
     M.days.forEach((d, i) => {
-      const pt = paintTag(d), bg = pt ? 'b-'+pt : '';
-      const note = NOTES[d.iso], evs = visibleEvents(d), rms = remsOf(d.iso);
+      const dp = dayPaint(d), bg = dp.cls, ps = dp.st;
+      const note = NOTES[d.iso], evs = visibleEvents(d), rms = remsOf(d.iso), cs = custsOn(d.iso);
       const ss = seasonOn(d) ? ' s-'+d.season : '';
-      const tip = dayAria(d) + (evs.length ? ' • '+evs.map(evName).join('، ') : '') + (note ? ' • '+note : '') + (rms.length ? ' • '+t('remOn')+': '+rms.map(r=>r.text).join('، ') : '');
+      const tip = dayAria(d) + (evs.length ? ' • '+evs.map(evName).join('، ') : '') + (cs.length ? ' • '+cs.map(c=>c.name).join('، ') : '') + (note ? ' • '+note : '') + (rms.length ? ' • '+t('remOn')+': '+rms.map(r=>r.text).join('، ') : '');
       h += '<button class="cell'+(isToday(d)?' today':'')+'" style="grid-row:'+row+';grid-column:'+(off+i+3)+'" data-iso="'+d.iso+'" aria-label="'+esc(tip)+'" title="'+esc(tip)+'"'+(isToday(d)?' aria-current="date"':'')+'>'
-         + '<div class="pr '+styP()+' '+bg+'">'+fP(d.d)+'</div>'
-         + '<div class="sc '+stySec()+' p'+d.secParity+' '+bg+'">'+fSec(d.sd)+'</div>'
+         + '<div class="pr '+styP()+' '+bg+'"'+ps+'>'+fP(d.d)+'</div>'
+         + '<div class="sc '+stySec()+' p'+d.secParity+' '+bg+'"'+ps+'>'+fSec(d.sd)+'</div>'
          + '<div class="nt">'+(note?esc(note):'')+'</div>'
          + '<div class="sb'+ss+'"></div>'
-         + (evs.some(e=>e.key!=='salary')?'<i class="ev"></i>':'') + (note?'<i class="nd"></i>':'') + (rms.length?BELL_D():'')
+         + (evs.some(e=>e.key!=='salary')?'<i class="ev"></i>':'') + (note && !NCOL[d.iso]?'<i class="nd"></i>':'') + (rms.length?BELL_D():'')
          + '</button>';
     });
   });
@@ -897,6 +999,7 @@ function deskScrollToYear(y, smooth){
 
 /* ========================= MOBILE (continuous months) ========================= */
 let MY = [], curCard = 0, focusIso = TODAY;
+const EV_LAYER = { schoolHolidayStart:'school', eidHolidayStart:'eid', national:'national', founding:'founding', flag:'flag', salary:'salary' };
 function cardHTML(M, y, mi){
   const off = offsetOf(M);
   const wdOrder = [0,1,2,3,4,5,6].map(i => (S.weekStart+i)%7);
@@ -909,21 +1012,26 @@ function cardHTML(M, y, mi){
   for (let i=0;i<off;i++) h += '<span></span>';
   const list = [];
   M.days.forEach(d => {
-    const pt = paintTag(d), bg = pt ? 'b-'+pt : '';
-    const note = NOTES[d.iso], evs = visibleEvents(d);
-    evs.forEach(e => list.push([d, e]));
-    if (note) list.push([d, {ar:note, en:note, note:true}]);
+    const dp = dayPaint(d), bg = dp.cls;
+    const note = NOTES[d.iso], evs = visibleEvents(d), cs = custsOn(d.iso);
+    (S.layers.events ? (d.events||[]) : []).forEach(e => { if (evs.includes(e) || EV_LAYER[e.key]) list.push([d, e]); });
+    CUST.forEach(c => { if (c.start===d.iso || (d===M.days[0] && c.start < d.iso && d.iso <= custEnd(c))) list.push([d, {ar:c.name, en:c.name, cust:c}]); });
+    if (note) list.push([d, {ar:note, en:note, note:true, col:NCOL[d.iso]}]);
     const rms = remsOf(d.iso);
     rms.forEach(r => list.push([d, {ar:'🔔 '+r.text, en:'🔔 '+r.text, note:true}]));
-    const dots = (evs.some(e=>e.key!=='salary')?'<i></i>':'')+(note?'<i class="n"></i>':'');
+    const dots = (evs.some(e=>e.key!=='salary')?'<i></i>':'')+(note && !NCOL[d.iso]?'<i class="n"></i>':'');
     const sdot = seasonOn(d) && d.seasonStart ? '<span class="sbar s-'+d.season+'"></span>' : '';
-    const light = /^(salary|national|founding|flag)$/.test(pt||'');
-    h += '<button class="md '+bg+(isToday(d)?' today':'')+'" data-iso="'+d.iso+'"'+(isToday(d)?' aria-current="date"':'')+' aria-label="'+esc(dayAria(d)+(evs.length?' • '+evs.map(evName).join('، '):'')+(note?' • '+note:'')+(rms.length?' • '+t('remOn'):''))+'">'
+    const light = dp.strong;
+    h += '<button class="md '+bg+(isToday(d)?' today':'')+'"'+dp.st+' data-iso="'+d.iso+'"'+(isToday(d)?' aria-current="date"':'')+' aria-label="'+esc(dayAria(d)+(evs.length?' • '+evs.map(evName).join('، '):'')+(cs.length?' • '+cs.map(c=>c.name).join('، '):'')+(note?' • '+note:'')+(rms.length?' • '+t('remOn'):''))+'">'
       + '<span class="a '+styP()+'">'+fP(d.d)+'</span><span class="b '+stySec()+(light?'':' p'+d.secParity)+'">'+fSec(d.sd)+'</span>'
       + sdot + (rms.length?BELL_M():'') + (dots?'<span class="dots">'+dots+'</span>':'') + '</button>';
   });
-  h += '</div><ul class="mev" aria-label="'+t('monthEvents')+'">'+(list.length ? list.map(([d,e]) =>
-    '<li'+(e.note?' class="nt"':'')+'><span class="dt">'+fP(d.d)+' '+esc(monthName(M))+'</span><span>'+esc(evName(e))+'</span></li>').join('')
+  h += '</div><ul class="mev" aria-label="'+t('monthEvents')+'">'+(list.length ? list.map(([d,e]) => { const lk = !e.note && EV_LAYER[e.key], on = lk && S.layers[lk]!==false;
+    if (e.cust){ const c = e.cust, con = custOn(c);
+      return '<li class="lgev"><button class="mevb cu'+(con?'':' off')+'" style="'+cuStyle(c.color)+'" data-lg="'+custKey(c)+'" aria-pressed="'+con+'"><span class="dt">'+fP(d.d)+' '+esc(monthName(M))+'</span><span><bdi>'+esc(c.name)+'</bdi> · '+esc(durTxt(c.days))+'</span></button></li>'; }
+    if (e.note && e.col) return '<li class="nt"><span class="dt">'+fP(d.d)+' '+esc(monthName(M))+'</span><span><span class="sq" style="background:'+e.col+'"></span>'+esc(evName(e))+'</span></li>';
+    return lk ? '<li class="lgev"><button class="mevb b-'+lk+(on?'':' off')+'" data-lg="'+lk+'" aria-pressed="'+on+'"><span class="dt">'+fP(d.d)+' '+esc(monthName(M))+'</span><span>'+esc(evName(e))+'</span></button></li>' :
+    '<li'+(e.note?' class="nt"':'')+'><span class="dt">'+fP(d.d)+' '+esc(monthName(M))+'</span><span>'+esc(evName(e))+'</span></li>'; }).join('')
     : '<li style="color:var(--muted)">'+t('noEvents')+'</li>')+'</ul></div></section>';
   return h;
 }
@@ -1069,17 +1177,31 @@ function collect(a, b, opt){
       }
       items.push({ iso, cat, title: evName(e), sub });
     });
-    if (NOTES[iso]) items.push({ iso, cat:'note', title: NOTES[iso], sub:'' });
+    if (NOTES[iso]) items.push({ iso, cat:'note', title: NOTES[iso], sub:'', color: NCOL[iso] });
   }
   REMS.forEach(r => { if (r.iso >= a && r.iso <= b) items.push({ iso:r.iso, cat:'note', title:'🔔 '+r.text, sub:remSub(r) }); });
+  CUST.forEach(c => { if (custOn(c)){ const it = custItem(c, a, b, opt.upcoming); if (it) items.push(it); } });
   sortItems(items);
   return { items, DD };
 }
+// my event as a holiday-like range; ongoing on the first day of the window → listed there
+function custItem(c, a, b, upcoming){
+  const end = custEnd(c);
+  if (end < a || c.start > b) return null;
+  ensureDays(c.start, end);
+  const sd = x => shortDate(DAYIDX[x]) || fullDate(x);
+  const rng = t('fromD')+' '+sd(c.start)+' '+t('until')+' '+sd(end)+' · '+durTxt(c.days);
+  if (c.start >= a) return { iso:c.start, cat:'cust', title:c.name, sub: c.days > 1 ? rng : durTxt(1), color:c.color };
+  return { iso:a, cat:'cust', title:c.name, ongoing:true, color:c.color,
+    sub: upcoming ? t('ongoing')+' — '+t('until')+' '+sd(end)+' · '+t('left')+' '+durTxt(diffDays(a,end)+1) : rng };
+}
+const fltOk = it => UPC_FILTER==='all' || it.cat===UPC_FILTER || (UPC_FILTER==='note' && it.cat==='cust');
 function sortItems(items){ items.sort((a,b) => a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : (b.ongoing?1:0)-(a.ongoing?1:0)); }
 function collectUpcoming(){
   const horizon = isoAdd(TODAY, 400);
   const r = collect(TODAY, horizon, { upcoming:true });
-  Object.keys(NOTES).forEach(iso => { if (iso > horizon){ ensureDays(iso, iso); r.items.push({ iso, cat:'note', title:NOTES[iso], sub:'' }); } });
+  Object.keys(NOTES).forEach(iso => { if (iso > horizon){ ensureDays(iso, iso); r.items.push({ iso, cat:'note', title:NOTES[iso], sub:'', color:NCOL[iso] }); } });
+  CUST.forEach(c => { if (custOn(c) && c.start > horizon){ const it = custItem(c, c.start, c.start, true); if (it) r.items.push(it); } });
   REMS.forEach(x => { if (x.iso > horizon){ ensureDays(x.iso, x.iso); r.items.push({ iso:x.iso, cat:'note', title:'🔔 '+x.text, sub:remSub(x) }); } });
   sortItems(r.items);
   return r;
@@ -1091,14 +1213,14 @@ function itemHTML(it, DD, agenda){
   const main = d ? (S.mode==='hijri' ? hijriStr(d) : gregStr(d)) : it.iso;
   const sec = d ? (S.mode==='hijri' ? gregStr(d) : hijriStr(d)) : '';
   const cd = it.ongoing && !agenda ? t('now') : (n >= 0 ? countdown(n) : '');
-  return '<li><button class="upi'+(it.ongoing?' on':'')+'" data-go="'+it.iso+'"><i style="background:'+UP_COLOR[it.cat]+'"></i><span class="tx"><b>'+esc(it.title)+'</b>'
+  return '<li><button class="upi'+(it.ongoing?' on':'')+'" data-go="'+it.iso+'"><i style="background:'+(it.color || UP_COLOR[it.cat])+'"'+(it.color?' class="ring"':'')+'></i><span class="tx"><b>'+esc(it.title)+'</b>'
     + (it.sub?'<span class="sb2">'+esc(it.sub)+'</span>':'')
     + '<span class="dl">'+(d?esc(wdName(d.weekday))+' ':'')+esc(main)+(sec?' · <span>'+esc(sec)+'</span>':'')+'</span></span>'
     + '<span class="cd'+(n>=0&&n<=7?' soon':'')+'">'+esc(cd)+'</span></button></li>';
 }
 function renderUpcoming(){
   const { items, DD } = collectUpcoming();
-  const list = items.filter(it => UPC_FILTER==='all' || it.cat===UPC_FILTER).slice(0, UPC_FILTER==='all' ? 40 : 80);
+  const list = items.filter(fltOk).slice(0, UPC_FILTER==='all' ? 40 : 80);
   let h = '<div class="dwh"><h2 id="upTitle">'+t('upTitle')+'</h2><button class="close" data-act="closeUp" aria-label="'+t('close')+'">✕</button></div>'
     + '<div class="upf" role="group">'+upFilters().map(([k,l]) => '<button data-upf="'+k+'" aria-pressed="'+(UPC_FILTER===k)+'">'+esc(l)+'</button>').join('')+'</div><div class="dwb"><ul class="upl">';
   if (!list.length) h += '<li class="empty">'+(UPC_FILTER==='note' ? t('noNotes') : t('nothingUp'))+'</li>';
@@ -1123,7 +1245,7 @@ function renderAgenda(){
     if (y < MINY() || y > MAXY()) return;
     const M = getYear(y).months[mi]; if (!M) return;
     const { items, DD } = collect(M.days[0].iso, M.days[M.days.length-1].iso, {});
-    const list = items.filter(it => UPC_FILTER==='all' || it.cat===UPC_FILTER);
+    const list = items.filter(fltOk);
     h += '<h3 class="agm">'+esc(monthName(M)+' ('+fP(M.index)+') '+yearStr(y))+'</h3><ul class="upl">'
       + (list.length ? list.map(it => itemHTML(it, DD, true)).join('') : '<li class="empty">'+esc(t('noEvents'))+'</li>') + '</ul>';
   });
@@ -1153,7 +1275,24 @@ function closeUpcoming(){ upc.classList.remove('on'); if (!pop.classList.contain
 const pop = document.getElementById('pop'), scrim = document.getElementById('scrim'), drawer = document.getElementById('drawer');
 let lastFocus = null;
 function tagLabel(tg){ return ({weekend:t('weekend'),school:t('school'),eid:t('eid'),salary:t('salaryDays'),national:t('nationalDay'),founding:t('founding'),flag:t('flag'),today:t('today')})[tg] || tg; }
-let REM_B = 1, popAnchor = null;
+let REM_B = 1, popAnchor = null, NOTE_COL = '';
+// colour chooser: optional «no colour», presets, and a free colour input. kind = 'ncol' (note) | 'ccol' (my event)
+function swatchRow(kind, cur, withNone, lblId){
+  cur = (cur||'').toLowerCase();
+  const isPre = PRESETS.includes(cur);
+  let h = '<div class="swr" role="group" aria-labelledby="'+lblId+'">';
+  if (withNone) h += '<button type="button" class="swb none" data-act="swatch" data-kind="'+kind+'" data-c="" aria-pressed="'+(!cur)+'">'+esc(t('noColor'))+'</button>';
+  h += PRESETS.map(c => '<button type="button" class="swb" style="background:'+c+';--cuink:'+inkFor(c)+'" data-act="swatch" data-kind="'+kind+'" data-c="'+c+'" aria-pressed="'+(cur===c)+'" aria-label="'+esc(t('custColor')+' '+c)+'" title="'+c+'"></button>').join('');
+  h += '<label class="swpick'+(cur && !isPre ? ' on' : '')+'" title="'+esc(t('custOther'))+'"'+(cur && !isPre ? ' style="background:'+cur+'"' : '')+'><input type="color" data-kind="'+kind+'" value="'+(cur||'#3a86ff')+'" aria-label="'+esc(t('custOther'))+'"></label>';
+  return h + '</div>';
+}
+function setSwatch(kind, c){
+  const root = kind==='ncol' ? pop : custEl;
+  if (kind==='ncol') NOTE_COL = c; else CE.color = c;
+  root.querySelectorAll('.swb[data-kind="'+kind+'"]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.c||'') === c)));
+  const pk = root.querySelector('.swpick input[data-kind="'+kind+'"]');
+  if (pk){ const lab = pk.parentNode, custom = !!c && !PRESETS.includes(c); lab.classList.toggle('on', custom); lab.style.background = custom ? c : ''; if (c) pk.value = c; }
+}
 function defaultRemText(iso){
   const d = DAYIDX[iso]; if (!d) return iso;
   const ev = visibleEvents(d)[0] || (d.events||[])[0];
@@ -1182,14 +1321,18 @@ function openDay(iso, anchor, open, msg){
   let h = '<div class="grab" aria-hidden="true"></div><button class="close" data-act="closePop" aria-label="'+t('close')+'">✕</button>'
     + '<h3 id="popTitle">'+esc(wdName(d.weekday))+' '+esc(main)+'</h3><div class="g2">'+esc(sec)+'</div>';
   if (tags.length) h += '<div class="tags">'+tags.map(tg=>'<span class="tag '+(tg==='today'?'':'b-'+tg)+'">'+esc(tagLabel(tg))+'</span>').join('')+'</div>';
-  if (evs.length) h += '<ul class="evl">'+evs.map(e=>'<li>'+esc(evName(e))+'</li>').join('')+'</ul>';
+  const cs = custsOn(iso);
+  if (evs.length || cs.length) h += '<ul class="evl">'+evs.map(e=>'<li>'+esc(evName(e))+'</li>').join('')
+    + cs.map(c => '<li><span class="sq" style="background:'+c.color+'"></span><bdi>'+esc(c.name)+'</bdi> <small style="color:var(--muted)">· '+esc(t('fromD')+' '+fullDate(c.start)+' '+t('until')+' '+fullDate(custEnd(c)))+'</small></li>').join('')+'</ul>';
   if (d.season) h += '<div class="tags"><span class="tag"><span class="sq s-'+d.season+'"></span>'+esc(t(d.season))+(d.seasonStart?' — '+t('seasonStart'):'')+'</span></div>';
-  if (note) h += '<div class="notev" aria-label="'+esc(t('note'))+'">'+esc(note)+'</div>';
+  if (note) h += '<div class="notev" aria-label="'+esc(t('note'))+'"'+(NCOL[iso]?' style="border-inline-start:6px solid '+NCOL[iso]+'"':'')+'>'+esc(note)+'</div>';
+  NOTE_COL = NCOL[iso] || '';
   h += remListHTML(iso);
   if (msg) h += '<p class="muted" role="status">✓ '+esc(msg)+'</p>';
   h += '<div class="acts"><button class="btn ghost" data-act="tglNote" aria-expanded="'+(open==='note')+'" aria-controls="noteBox">'+esc(note ? t('editNote') : t('addNote'))+'</button>'
     + '<button class="btn ghost" data-act="tglRem" aria-expanded="'+(open==='rem')+'" aria-controls="remBox">'+ICON.bell+esc(t('addRem'))+'</button></div>';
   h += '<div class="boxed'+(open==='note'?'':' hide')+'" id="noteBox"><label class="lb" for="noteTa">'+t('note')+'</label><textarea id="noteTa" maxlength="300" placeholder="'+esc(t('notePh'))+'">'+esc(note||'')+'</textarea>'
+    + '<div class="lb" id="ncolL">'+esc(t('noteColor'))+'</div>'+swatchRow('ncol', NOTE_COL, true, 'ncolL')+'<p class="muted" style="margin-top:4px">'+esc(t('noteColorHint'))+'</p>'
     + '<div class="prow"><button class="btn" data-act="saveNote" data-iso="'+iso+'">'+t('save')+'</button>'
     + (note?'<button class="btn danger" data-act="delNote" data-iso="'+iso+'">'+t('del')+'</button>':'')+'</div></div>';
   h += '<div class="boxed'+(open==='rem'?'':' hide')+'" id="remBox"><div class="lb" id="remWhenL">'+esc(t('remWhen'))+'</div>'
@@ -1281,6 +1424,132 @@ function hideInstall(never){
   if (never){ try { localStorage.setItem(LS_INST, 'never'); } catch(e){} }
   instEl.classList.remove('on'); if (instLast && instLast.isConnected) instLast.focus();
 }
+/* ========================= MY EVENTS EDITOR ========================= */
+const custEl = document.createElement('div'); custEl.className = 'modal'; custEl.id = 'cust';
+custEl.setAttribute('role','dialog'); custEl.setAttribute('aria-modal','true'); custEl.setAttribute('aria-labelledby','custTitle');
+document.body.appendChild(custEl);
+let CE = null, custLast = null;
+function blankCE(){ return { open:false, id:null, name:'', color:PRESETS[5], start:TODAY, mode:'days', days:1, end:TODAY, del:null, err:{}, tried:false, msg:'' }; }
+function hijriLine(iso){
+  if (!ISO_RE.test(iso||'')) return '';
+  try { const h = hOf(iso), wd = new Date(iso+'T12:00:00Z').getUTCDay();
+    return t('hijriEq')+' '+wdName(wd)+' '+fH(h.hd)+' '+hName(h.hm)+' '+fH(h.hy)+t('hSuf'); } catch(e){ return ''; }
+}
+function custRange(c){ ensureDays(c.start, custEnd(c)); return (c.days > 1 ? t('fromD')+' '+fullDate(c.start)+' '+t('until')+' '+fullDate(custEnd(c)) : fullDate(c.start))+' · '+durTxt(c.days); }
+function custValidate(){
+  const e = {};
+  if (!CE.name.trim()) e.name = t('custErrName');
+  if (!ISO_RE.test(CE.start)) e.start = t('custErrStart');
+  if (CE.mode==='days'){ const n = Number(CE.days); if (!Number.isInteger(n) || n < 1 || n > 400) e.days = t('custErrDays'); }
+  else if (!ISO_RE.test(CE.end) || (ISO_RE.test(CE.start) && CE.end < CE.start)) e.end = t('custErrEnd');
+  else if (ISO_RE.test(CE.start) && diffDays(CE.start, CE.end)+1 > 400) e.end = t('custErrDays');
+  return e;
+}
+function renderCust(focusSel){
+  const err = CE.tried ? CE.err : {};
+  const fi = (k, html) => html + '<div class="cerr" id="ce_'+k+'" role="alert">'+esc(err[k]||'')+'</div>';
+  const inv = k => err[k] ? ' aria-invalid="true"' : '';
+  let h = '<div class="box cbox"><button class="close" data-act="custClose" aria-label="'+esc(t('close'))+'">✕</button><h2 id="custTitle">'+esc(t('myEv'))+'</h2>'
+    + '<p>'+esc(t('custHint'))+'</p>';
+  if (CE.msg) h += '<p class="muted" role="status" style="font-size:13px">✓ '+esc(CE.msg)+'</p>';
+  h += '<ul class="cul" aria-label="'+esc(t('myEv'))+'">';
+  if (!CUST.length && !CE.open) h += '<li class="empty">'+esc(t('custNone'))+'</li>';
+  CUST.forEach(c => {
+    if (CE.del === c.id){
+      h += '<li class="cfm"><p>'+esc(t('custDelQ').replace('{n}', c.name))+'</p><button class="btn danger" data-act="custDelYes" data-id="'+esc(c.id)+'">'+esc(t('del'))+'</button><button class="btn ghost" data-act="custDelNo">'+esc(t('cancel'))+'</button></li>';
+      return;
+    }
+    h += '<li><span class="sw2" style="background:'+c.color+'"></span><span class="tx"><b><bdi>'+esc(c.name)+'</bdi></b><small>'+esc(custRange(c))+'</small></span>'
+      + '<button class="ib" data-act="custEditOne" data-id="'+esc(c.id)+'" aria-label="'+esc(t('edit')+': '+c.name)+'" title="'+esc(t('edit'))+'">'+ICON.pen+'</button>'
+      + '<button class="ib del" data-act="custDel" data-id="'+esc(c.id)+'" aria-label="'+esc(t('del')+': '+c.name)+'" title="'+esc(t('del'))+'">'+ICON.trash+'</button></li>';
+  });
+  h += '</ul>';
+  if (!CE.open) h += '<button class="btn" style="width:100%" data-act="custNew">+ '+esc(t('custAdd'))+'</button>';
+  else {
+    h += '<form class="cform" novalidate onsubmit="return false"><h3 style="margin:0 0 6px;font-size:16px">'+esc(CE.id ? t('custEditOne') : t('custNew'))+'</h3>'
+      + '<label class="lb" for="ceName">'+esc(t('custName'))+'</label>'
+      + fi('name', '<input type="text" id="ceName" maxlength="40" value="'+esc(CE.name)+'" placeholder="'+esc(t('custNamePh'))+'" aria-describedby="ce_name"'+inv('name')+'>')
+      + '<div class="lb" id="ceColL">'+esc(t('custColor'))+'</div>'+swatchRow('ccol', CE.color, false, 'ceColL')
+      + '<label class="lb" for="ceStart">'+esc(t('custStart'))+'</label>'
+      + fi('start', '<input type="date" id="ceStart" value="'+esc(CE.start)+'" aria-describedby="ce_start ceStartH"'+inv('start')+'><div class="hj" id="ceStartH">'+esc(hijriLine(CE.start))+'</div>')
+      + '<div class="lb" id="ceDurL">'+esc(t('custDur'))+'</div>'
+      + '<div class="sseg" role="group" aria-labelledby="ceDurL"><button type="button" data-act="ceMode" data-m="days" aria-pressed="'+(CE.mode==='days')+'">'+esc(t('custByDays'))+'</button><button type="button" data-act="ceMode" data-m="end" aria-pressed="'+(CE.mode==='end')+'">'+esc(t('custByEnd'))+'</button></div>';
+    if (CE.mode==='days') h += fi('days', '<input type="number" id="ceDays" min="1" max="400" step="1" inputmode="numeric" value="'+esc(CE.days)+'" aria-label="'+esc(t('custDays'))+'" aria-describedby="ce_days ceEndH"'+inv('days')+'><div class="hj" id="ceEndH">'+esc(custEndLine())+'</div>');
+    else h += fi('end', '<input type="date" id="ceEnd" value="'+esc(CE.end)+'" min="'+esc(CE.start)+'" aria-label="'+esc(t('custEnd'))+'" aria-describedby="ce_end ceEndH"'+inv('end')+'><div class="hj" id="ceEndH">'+esc(custEndLine())+'</div>');
+    h += '<div class="prow"><button type="button" class="btn" data-act="custSave">'+esc(t('save'))+'</button><button type="button" class="btn ghost" data-act="custCancel">'+esc(t('cancel'))+'</button></div></form>';
+  }
+  custEl.innerHTML = h + '</div>';
+  if (focusSel){ const f = custEl.querySelector(focusSel); if (f) f.focus(); }
+}
+// the line under the duration: end date (when counting days) or the Hijri date + day count (when picking an end)
+function custEndLine(){
+  if (!ISO_RE.test(CE.start)) return '';
+  if (CE.mode==='days'){ const n = Number(CE.days); if (!Number.isInteger(n) || n < 1 || n > 400) return '';
+    const end = isoAdd(CE.start, n-1); return t('until')+' '+isoGregStr(end)+t('gSuf')+' — '+hijriLine(end).replace(t('hijriEq')+' ',''); }
+  if (!ISO_RE.test(CE.end) || CE.end < CE.start) return hijriLine(CE.end);
+  return hijriLine(CE.end)+' · '+durTxt(diffDays(CE.start, CE.end)+1);
+}
+function openCust(){
+  custLast = document.activeElement; CE = blankCE(); if (!CUST.length) CE.open = true;
+  renderCust(); custEl.classList.add('on');
+  setTimeout(() => { const f = custEl.querySelector(CE.open ? '#ceName' : '[data-act="custNew"]') || custEl.querySelector('.close'); f && f.focus(); }, 30);
+}
+function closeCust(){ custEl.classList.remove('on'); CE = null; if (custLast && custLast.isConnected) custLast.focus(); else { const p = document.querySelector((yearLay()?'#desk':'#mob')+' .lgedit'); p && p.focus({preventScroll:true}); } }
+function custSave(){
+  CE.err = custValidate(); CE.tried = true;
+  if (Object.keys(CE.err).length){ renderCust(); const k = ['name','start','days','end'].find(x => CE.err[x]); const f = custEl.querySelector({name:'#ceName',start:'#ceStart',days:'#ceDays',end:'#ceEnd'}[k]); f && f.focus(); return; }
+  const days = CE.mode==='days' ? Number(CE.days) : diffDays(CE.start, CE.end)+1;
+  const rec = { id: CE.id || ('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)), name: CE.name.trim().slice(0,40), color: CE.color.toLowerCase(), start: CE.start, days };
+  const i = CUST.findIndex(c => c.id===rec.id);
+  if (i >= 0) CUST[i] = rec; else { CUST.push(rec); S.layers[custKey(rec)] = true; persist(); }
+  saveCust(); render(true); refreshSettings();
+  const msg = t('custSaved'); CE = blankCE(); CE.msg = msg; renderCust('[data-act="custNew"]');
+}
+function custRead(){ // keep typed values across re-renders
+  if (!CE) return;
+  const g = id => document.getElementById(id);
+  if (g('ceName')) CE.name = g('ceName').value; if (g('ceStart')) CE.start = g('ceStart').value;
+  if (g('ceDays')) CE.days = g('ceDays').value === '' ? '' : Number(g('ceDays').value); if (g('ceEnd')) CE.end = g('ceEnd').value;
+}
+custEl.addEventListener('input', e => {
+  if (!CE) return;
+  custRead();
+  if (e.target.type==='color'){ setSwatch('ccol', e.target.value.toLowerCase()); return; }
+  const sh = document.getElementById('ceStartH'); if (sh) sh.textContent = hijriLine(CE.start);
+  const eh = document.getElementById('ceEndH'); if (eh) eh.textContent = custEndLine();
+  const ee = document.getElementById('ceEnd'); if (ee && ISO_RE.test(CE.start)) ee.min = CE.start;
+  if (CE.tried){ CE.err = custValidate(); ['name','start','days','end'].forEach(k => { const d = document.getElementById('ce_'+k); if (d) d.textContent = CE.err[k]||'';
+    const inp = document.getElementById({name:'ceName',start:'ceStart',days:'ceDays',end:'ceEnd'}[k]); if (inp){ if (CE.err[k]) inp.setAttribute('aria-invalid','true'); else inp.removeAttribute('aria-invalid'); } }); }
+});
+custEl.addEventListener('keydown', e => {
+  if (e.key==='Enter' && e.target.tagName==='INPUT' && e.target.type!=='color'){ e.preventDefault(); custRead(); custSave(); }
+  if (e.key==='Tab'){ // keep focus inside the dialog
+    const f = [...custEl.querySelectorAll('button,input,[tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.offsetParent !== null);
+    if (!f.length) return; const first = f[0], last = f[f.length-1];
+    if (e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+  }
+});
+pop.addEventListener('input', e => { if (e.target.type==='color' && e.target.dataset.kind==='ncol') setSwatch('ncol', e.target.value.toLowerCase()); });
+function custAct(act, a){
+  custRead();
+  switch (act){
+    case 'custOpen': return openCust();
+    case 'custClose': return closeCust();
+    case 'custNew': CE = blankCE(); CE.open = true; return renderCust('#ceName');
+    case 'custCancel': CE = blankCE(); return renderCust('[data-act="custNew"]');
+    case 'custEditOne': { const c = CUST.find(x => x.id===a.dataset.id); if (!c) return;
+      CE = blankCE(); Object.assign(CE, { open:true, id:c.id, name:c.name, color:c.color, start:c.start, days:c.days, end:custEnd(c), mode: c.days > 1 ? 'end' : 'days' }); return renderCust('#ceName'); }
+    case 'custDel': CE.del = a.dataset.id; return renderCust('[data-act="custDelNo"]');
+    case 'custDelNo': { const id = CE.del; CE.del = null; return renderCust('[data-act="custDel"][data-id="'+id+'"]'); }
+    case 'custDelYes': { const id = a.dataset.id; CUST = CUST.filter(c => c.id!==id); delete S.layers['c_'+id]; persist(); saveCust();
+      if (CE.id===id) CE = blankCE(); CE.del = null; CE.msg = t('custDeleted'); render(true); refreshSettings(); return renderCust(CE.open ? '#ceName' : '[data-act="custNew"]'); }
+    case 'custSave': return custSave();
+    case 'ceMode': { const m = a.dataset.m; if (m===CE.mode) return;
+      if (ISO_RE.test(CE.start)){ if (m==='end'){ const n = Number(CE.days); CE.end = isoAdd(CE.start, (Number.isInteger(n) && n >= 1 ? Math.min(n,400) : 1)-1); } else if (ISO_RE.test(CE.end) && CE.end >= CE.start) CE.days = diffDays(CE.start, CE.end)+1; }
+      CE.mode = m; if (CE.tried) CE.err = custValidate(); return renderCust('[data-act="ceMode"][data-m="'+m+'"]'); }
+  }
+}
+
 function closePop(){ pop.classList.remove('on'); if (!drawer.classList.contains('on')) scrim.classList.remove('on'); if (lastFocus && lastFocus.isConnected) lastFocus.focus(); }
 
 /* ========================= SETTINGS ========================= */
@@ -1313,6 +1582,9 @@ function renderSettings(){
     + '<label class="fld"><span>'+t('gStyle')+'</span><select data-sel="gNames"><option value="ar">'+t('gAr')+'</option><option value="arLevant">'+t('gLev')+'</option><option value="arMaghreb">'+t('gMag')+'</option><option value="en">'+t('gEn')+'</option></select></label>'
     + (S.lang==='en'?'<div class="fld"><small>Arabic name styles apply when the language is Arabic.</small></div>':'')+'</div>';
   h += '<div class="sec"><h3>'+t('week')+'</h3>'+segH('weekStart',[[0,t('sun')],[6,t('sat')],[1,t('mon')]])+'</div>';
+  h += '<div class="sec"><h3>'+t('myEv')+' <small>My events</small></h3>'
+    + (CUST.length ? '<div class="swr" style="margin-bottom:8px">'+CUST.map(c => '<span class="tag" style="'+cuStyle(c.color)+';background:var(--cu);color:var(--cuink)"><bdi>'+esc(c.name)+'</bdi></span>').join('')+'</div>' : '<p class="muted" style="margin:0 0 8px">'+esc(t('custNone'))+'</p>')
+    + '<button class="btn ghost" style="width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px" data-act="custOpen"><span class="penic" aria-hidden="true">'+ICON.pen+'</span>'+esc(t('custEdit'))+'</button></div>';
   h += '<div class="sec"><h3>'+t('layers')+' <small>Layers</small></h3>'
     + swH('weekend',t('weekend'),'var(--weekend)')+swH('salary',t('salary'),'var(--salary)')+swH('school',t('school'),'var(--school)')
     + swH('eid',t('eid'),'var(--eid)')+swH('national',t('lgNational'),'var(--national)')+swH('founding',t('lgFounding'),'var(--founding)')+swH('flag',t('lgFlag'),'var(--flag)')+swH('seasons',t('seasons'),'linear-gradient(90deg,var(--summer),var(--autumn),var(--winter),var(--spring))')+swH('events',t('events'),'var(--accent)')+'</div>';
@@ -1445,7 +1717,7 @@ function applyTheme(){
 function persist(){ saveJSON(LS_SET, S); }
 function render(keepCard){
   applyTheme();
-  clearCache();
+  clearCache(); buildCustIdx();
   try { getYear(curYear()); } catch(e){ console.error(e); document.getElementById('desk').innerHTML = document.getElementById('mob').innerHTML = '<div class="err">'+esc(t('engineErr'))+'<br><small>'+esc(e.message)+'</small></div>'; return; }
   document.documentElement.lang = S.lang; document.documentElement.dir = S.lang==='ar' ? 'rtl' : 'ltr';
   applyLayout();
@@ -1496,6 +1768,8 @@ document.addEventListener('click', e => {
       case 'agenda': return openUpcoming('ag');
       case 'clearSel': SEL.clear(); SEL_ANCHOR = null; return applySel();
       case 'install': return showInstall();
+      case 'swatch': return setSwatch(a.dataset.kind, a.dataset.c || '');
+      case 'custOpen': case 'custClose': case 'custNew': case 'custCancel': case 'custEditOne': case 'custDel': case 'custDelNo': case 'custDelYes': case 'custSave': case 'ceMode': return custAct(act, a);
       case 'installNow': return installNow();
       case 'instLater': return hideInstall(false);
       case 'instNever': return hideInstall(true);
@@ -1528,7 +1802,8 @@ document.addEventListener('click', e => {
       case 'saveNote': case 'delNote': {
         const iso = a.dataset.iso, v = act==='saveNote' ? (document.getElementById('noteTa').value||'').trim() : '';
         if (v) NOTES[iso] = v; else delete NOTES[iso];
-        saveJSON(LS_NOTES, NOTES); closePop(); render(true);
+        if (v && HEX_RE.test(NOTE_COL)) NCOL[iso] = NOTE_COL.toLowerCase(); else delete NCOL[iso];
+        saveJSON(LS_NOTES, NOTES); saveNcol(); closePop(); render(true);
         const el = document.querySelector((yearLay()?'#desk .cell':'#mob .md')+'[data-iso="'+iso+'"]'); if (el) el.focus({preventScroll:true});
         return;
       }
@@ -1569,6 +1844,7 @@ document.addEventListener('click', e => {
   const cell = e.target.closest('.cell[data-iso], .md[data-iso]');
   if (cell) return openDay(cell.dataset.iso, cell);
   if (e.target === instEl) return hideInstall(false);
+  if (e.target === custEl) return closeCust();
   if (e.target === scrim){ if (pop.classList.contains('on')) closePop(); if (drawer.classList.contains('on')) closeSettings(); if (upc.classList.contains('on')) closeUpcoming(); }
 });
 document.addEventListener('change', e => {
@@ -1592,10 +1868,11 @@ document.addEventListener('input', e => {
 document.addEventListener('keydown', e => {
   if (e.key==='Escape'){
     if (instEl.classList.contains('on')) return hideInstall(false);
+    if (custEl.classList.contains('on')){ if (CE && CE.del){ custRead(); const id = CE.del; CE.del = null; return renderCust('[data-act="custDel"][data-id="'+id+'"]'); } return closeCust(); }
     if (pop.classList.contains('on')) return closePop(); if (drawer.classList.contains('on')) return closeSettings(); if (upc.classList.contains('on')) return closeUpcoming();
     if (SEL.size){ SEL.clear(); SEL_ANCHOR = null; return applySel(); }
   }
-  if (instEl.classList.contains('on')) return;
+  if (instEl.classList.contains('on') || custEl.classList.contains('on')) return;
   if ((e.key==='Enter' || e.key===' ') && e.target.classList && e.target.classList.contains('mlabel') && e.target.dataset.k){ e.preventDefault(); return selectMonth(+e.target.dataset.k, e); }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const tag = (e.target.tagName||'').toLowerCase();
