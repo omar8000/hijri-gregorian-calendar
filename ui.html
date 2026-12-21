@@ -12,6 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="التقويم">
 <title>التقويم الهجري والميلادي</title>
+<meta name="claude:search" content="Interactive Hijri and Gregorian calendar based on the official Umm al-Qura calculation. Years scroll continuously, each with weekends, Saudi holidays, school breaks, Eid holidays, salary days and seasons colored, plus a swipeable month view on phones and an upcoming-events list. Settings change language, numerals, month names, week start and month adjustments. Also known as a Saudi calendar, Hijri calendar or year planner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Noto+Naskh+Arabic:wght@600;700&display=swap" rel="stylesheet">
@@ -138,7 +139,7 @@ html[data-theme="dark"] .tchk{background:rgba(255,255,255,.08);border-color:rgba
 .lgi i.ln{display:inline-block;width:34px;height:5px;border-radius:1px;order:2}
 .legend .lgi:has(i.ln){flex-direction:column;gap:3px;align-items:stretch} .legend .lgi i.ln{width:auto;min-width:34px}
 .lgi.off{opacity:.42} .lgi.off span{text-decoration:line-through;text-decoration-thickness:2px}
-.dfoot{display:flex;justify-content:space-between;align-items:center;max-width:1900px;margin:6px auto 0;font-size:12px;color:var(--muted);padding:0 4px}
+.dfoot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 28px;align-items:center;max-width:1900px;margin:6px auto 0;font-size:12px;color:var(--muted);padding:0 4px}
 
 /* ================= MOBILE ================= */
 #mob{display:block;min-height:100vh}
@@ -218,7 +219,8 @@ html[data-theme="dark"] .mtoday{background:var(--paper);color:var(--ink)}
 .upi .cd{flex:none;font-size:12px;font-weight:800;background:var(--soft);border-radius:12px;padding:4px 9px;white-space:nowrap}
 .upi .cd.soon{background:var(--accent);color:var(--accent-ink)}
 .uphint{font-size:12px;color:var(--muted);margin:12px 4px}
-.mfoot{text-align:center;font-size:12px;color:var(--muted);padding:6px 12px calc(env(safe-area-inset-bottom) + 16px)}
+.flink{color:var(--accent,#6d93ff);font-weight:700;text-decoration:underline;text-underline-offset:3px} .flink:hover{opacity:.8}
+.mfoot{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12px;color:var(--muted);padding:6px 12px calc(env(safe-area-inset-bottom) + 16px)}
 
 /* ================= OVERLAYS ================= */
 .scrim{position:fixed;inset:0;background:rgba(10,15,30,.4);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -369,6 +371,11 @@ html[data-theme="dark"] .dhead .hb:hover{background:rgba(255,255,255,.18)}
 .mrow2.c2 .mseg button{font-size:13px}
 .mrow2.c2 .mtoday{padding:0;width:44px;display:grid;place-items:center}
 .mtoday .ico{display:none} .mrow2.c2 .mtoday .ico{display:block} .mrow2.c2 .mtoday .lbl{display:none}
+/* Today always shows as a word */
+.hbar .hb.tword .lbl.tw2,.mtoday .lbl.tw2{display:inline-flex!important;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px;line-height:1.15;white-space:nowrap}
+.hb.tword .ico{display:none} .hbar .hb.tword .lbl{display:inline!important}
+.hbar.c1 .hb.tword,.hbar.c2 .hb.tword{width:auto!important;padding:0 10px!important}
+.mrow2.c2 .mtoday{width:auto;padding:0 12px} .mrow2.c2 .mtoday .ico{display:none} .mrow2.c2 .mtoday .lbl{display:inline}
 @media (pointer:coarse){
   .dhead{--hbs:44px} .dhead .hb,.dhead .tchk{height:44px;min-width:44px} .dhead .hb.icon{width:44px} .dhead .seg button{height:42px}
 }
@@ -494,7 +501,52 @@ html.lay-year #desk{display:block} html.lay-year #mob{display:none}
 .rothint .rx{position:absolute;top:8px;inset-inline-end:8px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:16px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.rothint .ph{animation:none;transform:rotate(-90deg)}.rothint .ar{animation:none;opacity:0}}
 @media print{.rothint{display:none!important}}
+/* legend: colour boxes hold their label, one line */
+.legend{min-width:0;max-width:100%;overflow:hidden}
+.legend .lgrow{min-width:0;max-width:100%;width:100%}
+.legend .lgrow.bxrow{flex-wrap:nowrap;gap:6px;justify-content:safe center;overflow:hidden;min-width:0}
+.legend .lgrow.bxrow.tight4{flex-wrap:wrap;justify-content:center;row-gap:4px}
+.legend .lgi:has(i.bx){position:relative;flex:none;padding:7px 14px;border-radius:7px;min-width:0}
+.legend .lgi:has(i.bx) i.bx{position:absolute;inset:0;width:auto!important;height:auto!important;border:1px solid #444;border-radius:inherit;z-index:0}
+.legend .lgi:has(i.bx) span{position:relative;z-index:1;white-space:nowrap;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.legend .lgi:has(i.bx):hover{background:none;filter:brightness(.94)} html[data-theme="dark"] .legend .lgi:has(i.bx):hover{filter:brightness(1.25)}
+.legend .lgi:has(i.b-salary,i.b-national,i.b-founding,i.b-flag) span{color:#fff}
+.legend .lgrow.tight .lgw{display:none}
+.legend .lgrow.tight2 .lgs{display:none}
+.legend .lgrow.tight3,.legend .lgrow.tight4{gap:4px}
+.legend .lgrow.tight4 .lgi:has(i.bx){flex:0 1 auto;padding:6px 7px;font-size:.92em}
+.legend .lgrow.tight3 .lgi:has(i.bx){flex:0 1 auto;padding:6px 7px;font-size:.92em}
 </style>
+<script>
+(function(){
+  var busy=false, ESC={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'};
+  function esc(s){return s.replace(/[&<>"]/g,function(c){return ESC[c];});}
+  function fit(){
+    function over(r){
+      var w=0, k=r.children, g=parseFloat(getComputedStyle(r).columnGap)||0;
+      for(var i=0;i<k.length;i++) w+=k[i].offsetWidth+(i?g:0);
+      return w>r.clientWidth+1;
+    }
+    document.querySelectorAll('.legend .lgrow.bxrow').forEach(function(r){
+      r.classList.remove('tight','tight2','tight3','tight4');
+      ['tight','tight2','tight3','tight4'].some(function(c){ if(!over(r)) return true; r.classList.add(c); return false; });
+    });
+  }
+  function run(){
+    if(busy) return; busy=true;
+    document.querySelectorAll('.legend .lgrow').forEach(function(r){ if(r.querySelector('i.bx')) r.classList.add('bxrow'); });
+    document.querySelectorAll('.legend .lgi span').forEach(function(s){
+      if(s.children.length||s.classList.contains('lgw')) return;
+      var t=s.textContent;
+      if(!/(^|\s)يوم\s/.test(t) && !/\sالسعودي/.test(t)) return;
+      s.innerHTML=esc(t).replace(/(^|\s)يوم\s+/,'$1<span class="lgw">يوم </span>').replace(/(\s+السعودية?)(?=\s|$)/,'<span class="lgs">$1</span>');
+    });
+    fit(); busy=false;
+  }
+  new MutationObserver(function(){ if(!busy) requestAnimationFrame(run); }).observe(document.documentElement,{childList:true,subtree:true});
+  addEventListener('resize',function(){ requestAnimationFrame(fit); });
+})();
+</script>
 </head>
 <body>
 <div id="desk"></div>
@@ -728,6 +780,10 @@ function hbtn(act, icon, label, prio, extra, cls, title, noLbl){
   return '<button class="hb'+(cls?' '+cls:'')+'" data-act="'+act+'"'+(prio?' data-prio="'+prio+'"':'')+' aria-label="'+esc(label)+'" title="'+esc(title||label)+'">'
     + icon + (noLbl ? '' : '<span class="lbl">'+esc(label)+'</span>') + (extra||'') + '</button>';
 }
+const footLink = (href, name) => '<a class="flink" href="'+esc(href)+'" target="_blank" rel="noopener">'+esc(name)+'</a>';
+const footParts = () => { const en = S.lang==='en', D = APP_INFO.developer, O = APP_INFO.original, on = en ? O.nameEn : O.nameAr;
+  return [esc(t('appName')), esc(t('developer'))+' '+footLink(D.linkedin, en ? D.nameEn : D.nameAr), esc(t('credit')).replace(esc(on), footLink(O.x, on))]; };
+const todayLbl = () => '<span class="lbl tw2">'+(S.lang==='ar' ? '<span>اليوم</span><span>الحالي</span>' : '<span>'+esc(t('today'))+'</span>')+'</span>';
 const modeSeg = (cls, prio) => '<div class="'+cls+'"'+(prio?' data-prio="'+prio+'"':'')+' role="group" aria-label="'+t('mode')+'"><button data-act="modeH" aria-pressed="'+(S.mode==='hijri')+'">'+t('hijri')+'</button><button data-act="modeG" aria-pressed="'+(S.mode==='gregorian')+'">'+t('greg')+'</button></div>';
 function updateTitles(){
   document.querySelectorAll('.js-tmain').forEach(el => { el.innerHTML = titleHTML(); });
@@ -787,11 +843,10 @@ function renderDesk(keep){
   let h = '<div class="sheetpaper"><div class="stickytop"><header class="dhead hbar"><div class="titlebox">'
      + '<button class="ttl" data-act="next" aria-label="'+t('next')+'" title="'+t('next')+'"><span class="main js-tmain">'+titleHTML()+'</span><span class="sub js-tsub">'+esc(subLabel())+'</span></button>'
      + '</div><div class="tools hcon">' + modeSeg('seg', 1)
-     + hbtn('today', ICON.today, t('today'), 8, '', '')
+     + hbtn('today', ICON.today, t('today'), 8, todayLbl(), 'tword', '', true)
      + '<label class="tchk hchk" data-prio="3" title="'+esc(t('oneYear'))+'"><input type="checkbox" data-opt="oneYear" '+(S.oneYear?'checked':'')+' aria-label="'+esc(t('oneYear'))+'"><span class="lfull">'+esc(t('oneYear'))+'</span><span class="lshort">'+esc(t('oneYearS'))+'</span></label>'
      + hbtn('agenda', ICON.list, t('agenda'), 6, '<span class="bdg js-bdg'+(SEL.size?'':' hide')+'" aria-hidden="true">'+nfmt(SEL.size)+'</span>', 'l1', t('agTitle'))
      + hbtn('upcoming', ICON.bell, t('upcoming'), 5, '', 'l1', t('upTitle'))
-     + hbtn('view', ICON.card, vLbl, 4, '', 'icon js-view', vLbl, true)
      + hbtn('theme', themeIcon(), t('themeL'), 7, '', 'icon js-theme', t('themeL'), true)
      + hbtn('print', ICON.print, t('print'), 2, '', 'icon', t('print'), true)
      + hbtn('settings', ICON.gear, t('settings'), 0, '', 'l1')
@@ -800,8 +855,8 @@ function renderDesk(keep){
   for (let c=0;c<COLS;c++){ const w=(S.weekStart+c)%7; h += '<div class="wdh'+(isWeekendWd(w)&&S.layers.weekend?' we':'')+'"><span class="wl">'+esc(wdName(w))+'</span><span class="ws" aria-hidden="true">'+esc(WD_SHORT[S.lang][w])+'</span></div>'; }
   h += '</div></div><div id="yblocks">';
   for (let y=DR.from; y<=DR.to; y++) h += yearBlockHTML(y);
-  h += '</div><div class="legend">'+legendHTML('<span class="lgcredit">'+esc(t('credit'))+'</span>')+'</div></div>';
-  h += '<div class="dfoot"><span>'+esc(t('credit'))+'</span><span class="noprint">'+esc(t('appName'))+' v'+APP_INFO.version+'</span></div>';
+  h += '</div><div class="legend">'+legendHTML('')+'</div></div>';
+  h += '<div class="dfoot">'+footParts().map((s,i) => '<span>'+s+(i ? '' : ' <span class="noprint">v'+APP_INFO.version+'</span>')+'</span>').join('')+'</div>';
   document.getElementById('desk').innerHTML = h;
   if (!yearLay()) return;
   const b = document.querySelector('#desk .yblock[data-y="'+cur+'"]');
@@ -884,14 +939,14 @@ function renderMob(keepCard){
     + '<button class="mic" data-act="agenda" aria-label="'+esc(t('agenda'))+'">'+ICON.list+'</button>'
     + '<button class="mic" data-act="upcoming" aria-label="'+t('upTitle')+'">'+ICON.bell+'</button>'
     + '</div><div class="mrow2 hbar">' + modeSeg('mseg', 1)
-    + '<button class="mtoday" data-act="today" data-prio="8" aria-label="'+esc(t('today'))+'" title="'+esc(t('today'))+'">'+ICON.today+'<span class="lbl">'+esc(t('today'))+'</span></button>'
+    + '<button class="mtoday" data-act="today" data-prio="8" aria-label="'+esc(t('today'))+'" title="'+esc(t('today'))+'">'+ICON.today+todayLbl()+'</button>'
     + '<label class="mchk" data-prio="3" title="'+esc(t('oneYear'))+'"><input type="checkbox" data-opt="oneYear" '+(S.oneYear?'checked':'')+' aria-label="'+esc(t('oneYear'))+'">'+esc(t('oneYearS'))+'</label>'
     + '<button class="mic js-view" data-act="view" data-prio="4" aria-label="'+esc(t('toYear'))+'" title="'+esc(t('toYear'))+'">'+ICON.grid+'</button>'
     + '<button class="mic" data-act="settings" aria-label="'+t('settings')+'" title="'+t('settings')+'">'+ICON.gear+'</button>'
     + '</div></header>';
   h += '<nav class="chips" aria-label="'+t('months')+'"></nav><div class="track" id="track">' + MY.map(yearCards).join('') + '</div>';
   h += '<div class="mlegend">'+legendHTML('')+'</div>';
-  h += '<footer class="mfoot">'+esc(t('credit'))+' · v'+APP_INFO.version+'</footer>';
+  h += '<footer class="mfoot">'+footParts().map((s,i) => '<span>'+s+(i ? '' : ' v'+APP_INFO.version)+'</span>').join('')+'</footer>';
   document.getElementById('mob').innerHTML = h;
   let m = 0;
   if (keepM) m = keepM.m;
@@ -1281,6 +1336,7 @@ function renderSettings(){
     ? '<p><b>'+t('sources')+':</b></p><ul>'+DATA.sources.map(s=>'<li>'+(s.url?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.title||s.url)+'</a>':esc(s.title))+'</li>').join('')+'</ul>'
     : '<p style="color:var(--muted)">'+t('noData')+'</p>';
   h += '<div class="sec"><h3>'+t('about')+' <small>About</small></h3>'
+    
     + (platform()==='desk' ? '' : '<button class="btn" style="width:100%" data-act="install">'+ICON.cal+' '+esc(t('install'))+'</button>')
     + '<div class="card"><h4>'+t('appName')+'</h4>'+row(t('version'),APP_INFO.version)+row(t('method'),t('methodV'))+(E.usingUmmAlQura===false?'<div class="warn">'+t('noUQ')+'</div>':'')
       + row(t('seasonsM'),t('seasonsV'))+src+row(t('updated'),DATA&&DATA.updated)+'</div>'
@@ -1314,7 +1370,7 @@ const selOf = el => {
 
 /* ========================= HEADER FIT (one row, priority overflow) ========================= */
 const SCUTS = [['today', () => ICON.today, () => t('today')], ['agenda', () => ICON.list, () => t('agenda')], ['upcoming', () => ICON.bell, () => t('upcoming')],
-  ['view', () => yearLay() ? ICON.card : ICON.grid, () => yearLay() ? t('toMonth') : t('toYear')], ['print', () => ICON.print, () => t('print')]];
+  ['print', () => ICON.print, () => t('print')]];
 let HID_KEY = '';
 const barFits = bar => bar.scrollWidth <= bar.clientWidth + 1;
 function fitBar(bar){
