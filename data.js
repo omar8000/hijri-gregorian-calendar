@@ -17,7 +17,7 @@
  * confidence: 'high' = official / multiple consistent sources; 'medium' = reliable press only or inferred end date.
  */
 (function () {
-  var MOE_CAL = 'https://www.moe.gov.sa/ar/education/generaleducation/pages/academiccalendar.aspx';
+  var MOE_CAL = 'https://www.moe.gov.sa/ar/education/academic-calendar';
   var MOE_CAL_EN = 'https://moe.gov.sa/en/education/generaleducation/pages/academiccalendar.aspx';
   var SABQ_2SEM = 'https://sabq.org/article/88W5Bkt';
   var GULF_2SEM = 'https://gulfnews.com/world/gulf/saudi/saudi-arabia-returns-to-two-semester-school-year-unveils-four-year-academic-roadmap-1.500223782';

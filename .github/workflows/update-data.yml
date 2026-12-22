@@ -1,0 +1,35 @@
+name: Update calendar data
+
+on:
+  schedule:
+    - cron: '17 3 * * *' # 06:17 Riyadh
+  workflow_dispatch:
+  pull_request: # only checks that the sources can still be read
+    paths: ['scripts/**', '.github/workflows/update-data.yml']
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency: update-data
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - id: fetch
+        run: node scripts/update-data.js .auto
+        continue-on-error: true
+      - if: github.event_name != 'pull_request'
+        run: scripts/publish.sh .auto
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # Turns the run red so GitHub emails the owner that a source could not be read.
+      - if: steps.fetch.outcome == 'failure'
+        run: exit 1
