@@ -71,7 +71,11 @@ html[data-theme="dark"] .seg{background:rgba(255,255,255,.06);border-color:rgba(
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-.ygrid{display:grid;grid-template-columns:minmax(42px,3%) minmax(128px,9%) repeat(var(--cols),minmax(0,1fr));position:relative}
+/* --labw: the month column fits its widest name and both counterpart months on one line.
+   --mn / --ms = font sizes of the name / the counterpart months; --labem = width of the widest pair, in em */
+html{--labem:15.5} html.widespans{--labem:19.5}
+.ygrid{--mn:clamp(13px,1.08vw,20px);--ms:clamp(7.5px,.56vw,10.5px);--labp:18px;--labw:max(var(--labem) * var(--ms) + 4px + var(--labp),7.6 * var(--mn) + 14px + var(--labp))}
+.ygrid{display:grid;grid-template-columns:minmax(42px,3%) max(var(--labw),9%) repeat(var(--cols),minmax(0,1fr));position:relative}
 .stickytop{position:sticky;top:0;z-index:6;background:var(--paper)}
 .corner.yc{border-inline-end:2px solid var(--line)}
 .yblock{border-top:3px solid var(--line)} .yblock:first-child{border-top:0}
@@ -87,13 +91,17 @@ html[data-theme="dark"] .seg{background:rgba(255,255,255,.06);border-color:rgba(
 .wdh.we{background:var(--weekend);color:var(--red)}
 .corner{border-bottom:2px solid var(--line)}
 .mlabel{grid-column:2;border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;padding:2px 8px;gap:5px;min-width:0}
-.mname{font-size:clamp(13px,1.08vw,20px);font-weight:800;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mspans{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1px 4px;font-size:clamp(7.5px,.56vw,10.5px);font-weight:700;white-space:nowrap}
+.mname{font-size:var(--mn);font-weight:800;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mspans{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1px 4px;font-size:var(--ms);font-weight:700;white-space:nowrap}
 .mspans span{overflow:hidden;unicode-bidi:isolate}
 .rowsep{grid-column:2 / -1;border-bottom:1px solid var(--line);pointer-events:none;position:relative;z-index:4}
-.rowsep.cur{box-shadow:inset 0 0 0 3px var(--accent);border-radius:3px}
-.rowsep.sel{background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 0 0 0 2px var(--accent)}
-.rowsep.cur.sel{box-shadow:inset 0 0 0 3px var(--accent)}
+/* --sea = height of the season bar; all seasons hidden → no bar and no empty strip for it */
+html.noseason{--sea:0px}
+/* the current / selected month's frame ends just above the season bar, so the bar stays visible */
+.rowsep.cur::after,.rowsep.sel::after{content:"";position:absolute;inset:0 0 var(--lift,var(--sea,4px))}
+.rowsep.cur::after{box-shadow:inset 0 0 0 3px var(--accent);border-radius:3px}
+.rowsep.sel::after{background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 0 0 0 2px var(--accent)}
+.rowsep.cur.sel::after{box-shadow:inset 0 0 0 3px var(--accent)}
 .mlabel{cursor:pointer;user-select:none}
 .mlabel.cur .mname::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-inline-start:6px;vertical-align:middle}
 .ycol.cur{background:linear-gradient(to bottom,color-mix(in srgb,var(--accent) 30%,var(--hdr3)),var(--paper));box-shadow:inset 0 0 0 3px var(--accent)}
@@ -110,7 +118,7 @@ html[data-theme="dark"] .tchk{background:rgba(255,255,255,.08);border-color:rgba
 .cell .rm{position:absolute;bottom:6px;inset-inline-start:2px;width:10px;height:10px;color:#e07b00;z-index:1}
 .cell .rm,.md .rmi{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .lgcredit{color:var(--muted);font-size:.95em;margin-inline-start:auto}
-.cell{all:unset;box-sizing:border-box;display:grid;grid-template-rows:1.55fr 1fr .82fr 4px;min-width:0;border-inline-start:1px solid var(--grid);cursor:pointer;position:relative;
+.cell{all:unset;box-sizing:border-box;display:grid;grid-template-rows:1.55fr 1fr .82fr var(--sea,4px);min-width:0;border-inline-start:1px solid var(--grid);cursor:pointer;position:relative;
   height:clamp(44px,min(3.9vw,calc((100vh - 236px) / 12)),64px);border-bottom:1px solid var(--line)}
 .cell>div{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;border-bottom:1px solid var(--grid)}
 .cell .pr{font-size:clamp(13px,1.15vw,22px);font-weight:700;line-height:1}
@@ -122,8 +130,13 @@ html[data-theme="dark"] .tchk{background:rgba(255,255,255,.08);border-color:rgba
 .cell:hover{filter:brightness(.94)} html[data-theme="dark"] .cell:hover{filter:brightness(1.25)}
 .cell:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;z-index:3}
 .cell.today{z-index:5}
-.cell .ev{position:absolute;top:2px;inset-inline-start:2px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
-.cell .nd{position:absolute;top:2px;inset-inline-end:2px;width:5px;height:5px;border-radius:50%;background:#e07b00}
+@media screen{ .cell.today::after{bottom:var(--sea,4px)} }
+/* event / note dots sit in the notes strip under the dates: centred, or after the note's text */
+.cell>.pr{grid-area:1/1} .cell>.sc{grid-area:2/1} .cell>.nt{grid-area:3/1} .cell>.sb{grid-area:4/1}
+.cell .dt{grid-area:3/1;place-self:center;display:flex;gap:2px;pointer-events:none}
+.cell .dt.txt{justify-self:end;margin-inline-end:2px} .cell .nt.hasdt{margin-inline-end:10px} .cell .nt.hasdt.d2{margin-inline-end:18px}
+.cell .ev,.cell .nd{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.cell .nd{background:#e07b00}
 .b-weekend{background:var(--weekend)!important} .b-school{background:var(--school)!important} .b-eid{background:var(--eid)!important}
 .b-salary{background:var(--salary)!important;color:#fff!important} .b-national{background:var(--national)!important;color:#fff!important}
 .b-founding{background:var(--founding)!important;color:#fff!important} .b-flag{background:var(--flag)!important;color:#fff!important}
@@ -333,6 +346,8 @@ html[data-theme="dark"] .mtoday{background:var(--paper);color:var(--ink)}
 .agtop .note{font-size:12px;color:var(--muted);flex-basis:100%}
 .agfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .upi .cd:empty{display:none}
+.upi .dw,.upi.open .ds,.upi:focus-visible .ds{display:none} .upi.open .dw,.upi:focus-visible .dw{display:inline}
+@media (hover:hover){ .upi:hover .ds{display:none} .upi:hover .dw{display:inline} }
 .modal .plat{font-weight:800;color:var(--ink);margin-top:12px}
 .modal .tip{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px}
 .hide{display:none!important}
@@ -413,7 +428,7 @@ html[data-theme="dark"] .dhead .hb:hover{background:rgba(255,255,255,.18)}
   html.lay-year .ttl{gap:8px}
   html.lay-year .ttl .main{font-size:19px}
   html.lay-year .ttl .sub{font-size:12px;margin-bottom:-2px}
-  html.lay-year .ygrid{grid-template-columns:minmax(26px,3%) minmax(84px,10%) repeat(var(--cols),minmax(0,1fr))}
+  html.lay-year .ygrid{--mn:12px;--ms:7px;--labp:10px;grid-template-columns:minmax(26px,3%) var(--labw) repeat(var(--cols),minmax(0,1fr))}
   html.lay-year .wdh{height:34px;border-bottom-width:1px}
   html.lay-year .corner{border-bottom-width:1px}
   html.lay-year .wdh span{font-size:8.5px}
@@ -422,14 +437,14 @@ html[data-theme="dark"] .dhead .hb:hover{background:rgba(255,255,255,.18)}
   html.lay-year .ybtn b{font-size:15px}
   html.lay-year .ybtn small{font-size:9px}
   html.lay-year .mlabel{padding:1px 4px;gap:2px}
-  html.lay-year .mname{font-size:12px}
-  html.lay-year .mspans{font-size:7px;gap:0 3px}
+  html.lay-year .yblock .cell{margin-bottom:4px} html.lay-year .rowsep{--lift:0px} /* small cells: the frame runs in a gap below the bar */
+  html.lay-year .mspans{gap:0 3px}
   html.lay-year .mlabel.cur .mname::after{width:6px;height:6px;margin-inline-start:3px}
-  html.lay-year .cell{height:clamp(30px,calc((100vh - var(--stk,80px) - 8px) / 12),46px);grid-template-rows:1.6fr 1fr .6fr 3px}
+  html.lay-year .cell{height:clamp(30px,calc((100vh - var(--stk,80px) - 8px) / 12),46px);grid-template-rows:1.6fr 1fr .6fr var(--sea,3px)}
   html.lay-year .cell .pr{font-size:11px} html.lay-year .cell .pr.arab{font-size:12px}
   html.lay-year .cell .sc{font-size:7.5px} html.lay-year .cell .sc.arab{font-size:8px}
   html.lay-year .cell .nt{font-size:6px}
-  html.lay-year .cell .ev,html.lay-year .cell .nd{width:4px;height:4px;top:1px}
+  html.lay-year .cell .ev,html.lay-year .cell .nd{width:4px;height:4px} html.lay-year .cell .nt.hasdt{margin-inline-end:7px} html.lay-year .cell .nt.hasdt.d2{margin-inline-end:13px}
   html.lay-year .cell .rm{width:8px;height:8px;bottom:3px}
   html.lay-year .yblock{border-top-width:2px}
   html.lay-year .legend{font-size:10px;padding:4px 6px;border-top-width:1px}
@@ -441,13 +456,12 @@ html[data-theme="dark"] .dhead .hb:hover{background:rgba(255,255,255,.18)}
   html.lay-year .dfoot{font-size:10px;margin-top:3px}
 }
 @media screen and (max-width:720px){
-  html.lay-year .ygrid{grid-template-columns:minmax(24px,3%) minmax(74px,10%) repeat(var(--cols),minmax(0,1fr))}
-  html.lay-year .mname{font-size:11px}
-  html.lay-year .mspans{font-size:6.5px}
+  html.lay-year .ygrid{--mn:11px;--ms:6.5px;grid-template-columns:minmax(24px,3%) var(--labw) repeat(var(--cols),minmax(0,1fr))}
   html.lay-year .cell .pr{font-size:10px} html.lay-year .cell .pr.arab{font-size:11px}
   html.lay-year .cell .sc{font-size:6.5px} html.lay-year .cell .sc.arab{font-size:7px}
   html.lay-year .cell .nt{display:none}
-  html.lay-year .cell{grid-template-rows:1.5fr 1fr 0 3px}
+  html.lay-year .cell .dt{position:absolute;grid-area:auto;place-self:auto;top:1px;inset-inline-start:2px;margin:0} /* no strip at this height */
+  html.lay-year .cell{grid-template-rows:1.5fr 1fr 0 var(--sea,3px)}
 }
 @media screen and (max-height:520px){ html.lay-year .legend{position:static} }
 .mch .curb{white-space:nowrap;display:inline-block}
@@ -461,7 +475,7 @@ html[data-theme="dark"] .dhead .hb:hover{background:rgba(255,255,255,.18)}
   html.lay-year .mname{font-size:9.5px;white-space:normal;line-height:1.1;text-overflow:clip}
   html.lay-year .mspans{display:none}
   html.lay-year .wdh span{font-size:7px}
-  html.lay-year .cell{grid-template-rows:1fr 0 0 2px}
+  html.lay-year .cell{grid-template-rows:1fr 0 0 var(--sea,2px)}
   html.lay-year .cell .sc{display:none}
   html.lay-year .cell .pr,html.lay-year .cell .pr.arab{font-size:7.5px;letter-spacing:-.6px}
   html.lay-year .legend{font-size:9px}
@@ -488,7 +502,7 @@ html.lay-year #desk{display:block} html.lay-year #mob{display:none}
   .ygrid{grid-template-columns:29mm repeat(var(--cols),minmax(0,1fr))}
   .wdh{height:10mm} .wdh span{font-size:6.5pt}
   .cell{height:12.4mm}
-  .cell.today::after{animation:none} .rowsep,.mlabel{background:none!important;box-shadow:none!important} .ycol.cur{box-shadow:none!important} .toasts,.modal,.lgcredit,.tchk,.cell .rm{display:none!important}
+  .cell.today::after{animation:none} .rowsep::after{display:none} .mlabel{background:none!important;box-shadow:none!important} .ycol.cur{box-shadow:none!important} .toasts,.modal,.lgcredit,.tchk,.cell .rm{display:none!important}
   .cell .pr{font-size:10.5pt} .cell .pr.arab{font-size:11pt}
   .cell .sc{font-size:6pt} .cell .sc.arab{font-size:6.5pt}
   .cell .nt{font-size:4.5pt}
@@ -576,6 +590,9 @@ html[data-theme="dark"] .cform .cerr,html[data-theme="dark"] .cul .ib.del{color:
 .swpick:focus-within{outline:3px solid var(--accent);outline-offset:3px}
 @media (pointer:coarse){ .swb,.swpick{width:44px;height:44px} .swb.none{width:auto} .cul .ib{width:44px;height:44px} }
 .evl li .sq,.mev .sq{margin-inline-end:6px}
+/* same colours as the day's dots (.cell .ev / .cell .nd) */
+.pop .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:8px;background:var(--accent)}
+.pop .dot.n{background:#e07b00}
 .upi i.ring{box-shadow:0 0 0 2px var(--paper),0 0 0 3px currentColor}
 @media print{ .lgedit{display:none!important} }
 html[data-theme="dark"] .legend .lgi.cust i.bx{border-color:rgba(255,255,255,.35)}
@@ -604,7 +621,7 @@ html.pvopen #pvw{left:0;right:0;top:0;bottom:0;visibility:visible;pointer-events
 #psheet .dhead{min-height:64px;padding:8px 22px;gap:16px;border-bottom-width:2px}
 #psheet .ttl{gap:14px;padding:2px 6px;cursor:default}
 #psheet .ttl .main{font-size:34px} #psheet .ttl .sub{font-size:20px;margin-bottom:-6px;display:inline}
-#psheet .ygrid{grid-template-columns:40px 140px repeat(var(--cols),minmax(0,1fr))}
+#psheet .ygrid{--mn:16px;--ms:8.5px;--labp:14px;grid-template-columns:40px var(--labw) repeat(var(--cols),minmax(0,1fr))}
 #psheet .corner{border-bottom-width:2px}
 #psheet .wdh{height:60px;border-bottom-width:2px}
 #psheet .wdh .wl{display:inline} #psheet .wdh .ws{display:none}
@@ -616,13 +633,14 @@ html.pvopen #pvw{left:0;right:0;top:0;bottom:0;visibility:visible;pointer-events
 #psheet .mname{font-size:16px;white-space:nowrap;line-height:1.2;text-overflow:ellipsis}
 [dir="ltr"] #psheet .mname{font-size:15px}
 #psheet .mspans{display:flex;font-size:8.5px;gap:1px 4px}
-#psheet .cell{height:61px;grid-template-rows:1.55fr 1fr .82fr 4px}
+#psheet .yblock .cell{margin-bottom:0}
+#psheet .cell{height:61px;grid-template-rows:1.55fr 1fr .82fr var(--sea,4px)}
 #psheet .cell .pr{font-size:17px;letter-spacing:0} #psheet .cell .pr.arab{font-size:18px;letter-spacing:0}
 #psheet .cell .sc{display:flex;font-size:10px} #psheet .cell .sc.arab{font-size:11px}
-#psheet .cell .nt{display:flex;font-size:7px}
+#psheet .cell .nt{display:flex;font-size:7px;margin-inline-end:0!important}
 #psheet .cell .ev,#psheet .cell .nd,#psheet .cell .rm,#psheet .lgedit,#psheet .noprint,#psheet .lgi.off{display:none!important}
 #psheet .cell.today::after{animation:none!important;background:none!important;-webkit-mask:none!important;mask:none!important;padding:0!important;border:3px solid var(--today);border-radius:0}
-#psheet .rowsep,#psheet .mlabel{background:none!important;box-shadow:none!important}
+#psheet .rowsep::after{display:none} #psheet .mlabel{background:none!important;box-shadow:none!important}
 #psheet .ycol.cur{box-shadow:none!important;background:linear-gradient(to bottom,var(--hdr3),var(--paper))!important}
 #psheet .ycol.cur .ybtn b{color:var(--ink)}
 #psheet .legend{font-size:12.5px;padding:8px 12px;gap:6px;border-top-width:2px}
@@ -633,17 +651,24 @@ html.pvopen #pvw{left:0;right:0;top:0;bottom:0;visibility:visible;pointer-events
 #psheet .flink{color:#2f5fc4}
 @media print{
   html,body{height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important}
-  html[data-theme]{--bg:#fff;--paper:#ffffff;--ink:#111;--muted:#5b6474;--line:#1b1b1b;--grid:#9aa3ad;--soft:#e5e9f0;--cellbg:#f4f6fa;
+  html[data-theme]:not(.pvdark){--bg:#fff;--paper:#ffffff;--ink:#111;--muted:#5b6474;--line:#1b1b1b;--grid:#9aa3ad;--soft:#e5e9f0;--cellbg:#f4f6fa;
     --hdr1:#7c9fe0;--hdr2:#a9c1ec;--hdr3:#e9eff9;--red:#e30000;--blue:#0018e8;
     --weekend:#ffff99;--school:#fcd9bf;--eid:#dbe7f3;--salary:#808080;--winter:#0010e0;--spring:#0a8a0a;--accent:#2f5fc4;--accent-ink:#fff;color-scheme:light}
-  html[data-theme="dark"] .ttl .sub{color:#e30000}
+  html[data-theme="dark"]:not(.pvdark) .ttl .sub{color:#e30000}
   html.printing body>*:not(#pvw){display:none!important}
   html.printing #pvw{display:block!important;position:static!important;visibility:visible!important;background:none!important;left:auto!important;inset:auto!important}
   html.printing .pvbar{display:none!important}
   html.printing .pvstage{display:block!important;padding:0!important;overflow:visible!important}
   html.printing .pvpw{width:auto!important;height:auto!important}
   html.printing .pvpage{position:static!important;transform:none!important;width:285mm!important;height:197mm!important;padding:0!important;box-shadow:none!important;break-inside:avoid;page-break-inside:avoid;page-break-after:avoid;break-after:avoid}
+  /* dark print: the page has no margin (see pvSetDark), so the dark background reaches the paper edges */
+  html.pvdark,html.pvdark body{background:var(--bg)!important}
+  html.printing.pvdark .pvpage{width:297mm!important;height:209.5mm!important;padding:6mm!important}
 }
+html.pvdark .pvpage{background:var(--bg)}
+html.pvdark #psheet{background:var(--bg);color:var(--ink)}
+html.pvdark #psheet .dfoot{color:var(--muted)}
+html.pvdark #psheet .flink{color:var(--accent)}
 </style>
 <script>
 (function(){
@@ -1547,7 +1572,7 @@ const DAYMS = 86400000;
 /* ========================= I18N ========================= */
 const T = {
   ar:{ hijriCal:'التقويم الهجري', gregCal:'التقويم الميلادي', hSuf:'هـ', gSuf:'م', hijri:'هجري', greg:'ميلادي', today:'اليوم',
-    next:'السنة التالية', prev:'السنة السابقة', settings:'الإعدادات', print:'طباعة', close:'إغلاق', pvPrint:'طباعة / حفظ PDF', pvTitle:'معاينة الطباعة', pvErr:'الطباعة غير متاحة هنا — افتح التقويم من رابط الموقع في المتصفح',
+    next:'السنة التالية', prev:'السنة السابقة', settings:'الإعدادات', print:'طباعة', close:'إغلاق', pvPrint:'طباعة / حفظ PDF', pvTitle:'معاينة الطباعة', pvDark:'وضع ليلي', pvLight:'وضع نهاري', pvErr:'الطباعة غير متاحة هنا — افتح التقويم من رابط الموقع في المتصفح',
     lang:'اللغة', display:'العرض', mode:'نوع التقويم', modeH:'سنة هجرية', modeG:'سنة ميلادية', theme:'المظهر', light:'فاتح', dark:'داكن', auto:'تلقائي',
     title:'عنوان مخصص', titlePh:'فارغ = العنوان الافتراضي', numerals:'الأرقام', numH:'أرقام التاريخ الهجري', numG:'أرقام التاريخ الميلادي', arab:'٠١٢ هندية', latn:'012 عربية (غربية)',
     mnames:'أسماء الشهور', hStyle:'الشهور الهجرية', gStyle:'الشهور الميلادية', std:'قياسية', alt:'بديلة', gAr:'يناير، فبراير', gLev:'كانون الثاني (شامية)', gMag:'جانفي (مغاربية)', gEn:'English',
@@ -1580,7 +1605,7 @@ const T = {
     custDelQ:'حذف «{n}»؟ لا يمكن التراجع.', custNone:'لم تضف مناسبات بعد. أضف مناسبتك الأولى، وستظهر بلونها في التقويم وفي المفتاح.', custHint:'تظهر مناسباتك بلونها في التقويم والمفتاح وقائمة «القادم». اضغط على مربعها في المفتاح لإخفائها أو إظهارها.', custSaved:'تم الحفظ', custDeleted:'تم الحذف', custCount:'عدد المناسبات', noteColor:'لون اليوم', noColor:'بدون لون', noteColorHint:'إن اخترت لونًا يُلوَّن اليوم به بدل النقطة.', hijriEq:'يوافق', custWord:'مناسبة شخصية'
   },
   en:{ hijriCal:'Hijri Calendar', gregCal:'Gregorian Calendar', hSuf:' AH', gSuf:'', hijri:'Hijri', greg:'Gregorian', today:'Today',
-    next:'Next year', prev:'Previous year', settings:'Settings', print:'Print', close:'Close', pvPrint:'Print / Save PDF', pvTitle:'Print preview', pvErr:'Printing isn’t available here — open the calendar from the website link in your browser',
+    next:'Next year', prev:'Previous year', settings:'Settings', print:'Print', close:'Close', pvPrint:'Print / Save PDF', pvTitle:'Print preview', pvDark:'Dark mode', pvLight:'Light mode', pvErr:'Printing isn’t available here — open the calendar from the website link in your browser',
     lang:'Language', display:'Display', mode:'Calendar type', modeH:'Hijri year', modeG:'Gregorian year', theme:'Theme', light:'Light', dark:'Dark', auto:'Auto',
     title:'Custom title', titlePh:'Empty = default title', numerals:'Numerals', numH:'Hijri date digits', numG:'Gregorian date digits', arab:'٠١٢ Arabic-Indic', latn:'012 Western',
     mnames:'Month names', hStyle:'Hijri months', gStyle:'Gregorian months', std:'Standard', alt:'Alternate', gAr:'Arabic (يناير)', gLev:'Levantine (كانون)', gMag:'Maghrebi (جانفي)', gEn:'English',
@@ -1707,6 +1732,8 @@ function yearOfIso(iso){ return S.mode==='hijri' ? hOf(iso).hy : +iso.slice(0,4)
 const LAYER_OF = { weekend:'weekend', salary:'salary', school:'school', eid:'eid', national:'national', founding:'founding', flag:'flag' };
 const TAG_ORDER = ['national','founding','flag','salary','weekend','eid','school']; // engine's day.tag priority
 const seasonOn = d => !!(d.season && S.layers.seasons && S.layers[d.season] !== false);
+const SEASONS = ['summer','autumn','winter','spring'];
+const syncSeasonStrip = () => document.documentElement.classList.toggle('noseason', !(S.layers.seasons && SEASONS.some(k => S.layers[k] !== false)));
 const layerOn = tg => !LAYER_OF[tg] || S.layers[LAYER_OF[tg]];
 function visibleTags(d){ return (d.tags||[]).filter(tg => tg!=='today' && layerOn(tg)); }
 function paintTag(d){
@@ -1832,12 +1859,13 @@ function yearBlockHTML(y){
       const note = NOTES[d.iso], evs = visibleEvents(d), rms = remsOf(d.iso), cs = custsOn(d.iso);
       const ss = seasonOn(d) ? ' s-'+d.season : '';
       const tip = dayAria(d) + (evs.length ? ' • '+evs.map(evName).join('، ') : '') + (cs.length ? ' • '+cs.map(c=>c.name).join('، ') : '') + (note ? ' • '+note : '') + (rms.length ? ' • '+t('remOn')+': '+rms.map(r=>r.text).join('، ') : '');
+      const dots = (evs.some(e=>e.key!=='salary')?'<i class="ev"></i>':'') + (note && !NCOL[d.iso]?'<i class="nd"></i>':'');
       h += '<button class="cell'+(isToday(d)?' today':'')+'" style="grid-row:'+row+';grid-column:'+(off+i+3)+'" data-iso="'+d.iso+'" aria-label="'+esc(tip)+'" title="'+esc(tip)+'"'+(isToday(d)?' aria-current="date"':'')+'>'
          + '<div class="pr '+styP()+' '+bg+'"'+ps+'>'+fP(d.d)+'</div>'
          + '<div class="sc '+stySec()+' p'+d.secParity+' '+bg+'"'+ps+'>'+fSec(d.sd)+'</div>'
-         + '<div class="nt">'+(note?esc(note):'')+'</div>'
+         + '<div class="nt'+(note && dots ? ' hasdt'+(dots.split('<i').length>2 ? ' d2' : '') : '')+'">'+(note?esc(note):'')+'</div>'
          + '<div class="sb'+ss+'"></div>'
-         + (evs.some(e=>e.key!=='salary')?'<i class="ev"></i>':'') + (note && !NCOL[d.iso]?'<i class="nd"></i>':'') + (rms.length?BELL_D():'')
+         + (dots ? '<span class="dt'+(note?' txt':'')+'">'+dots+'</span>' : '') + (rms.length?BELL_D():'')
          + '</button>';
     });
   });
@@ -2031,6 +2059,29 @@ function durTxt(n){
   if (n===1) return 'يوم واحد'; if (n===2) return 'يومان';
   return nfmt(n)+(n<=10 ? ' أيام' : ' يومًا');
 }
+// calendar difference between ISO dates (b exclusive) in the current mode, as its two largest units:
+// 3 weeks and 2 days / 2 months / 1 year and 5 months. gen = genitive, for use after «بعد»
+const UNIT_AR = { d:['يوم واحد','يومان','يومين','أيام','يومًا','يوم'], w:['أسبوع','أسبوعان','أسبوعين','أسابيع','أسبوعًا','أسبوع'], m:['شهر','شهران','شهرين','أشهر','شهرًا','شهر'], y:['سنة','سنتان','سنتين','سنوات','سنة','سنة'] };
+const UNIT_EN = { d:'day', w:'week', m:'month', y:'year' };
+function unitTxt(n, u, gen){
+  if (S.lang==='en') return n+' '+UNIT_EN[u]+(n===1 ? '' : 's');
+  const w = UNIT_AR[u];
+  if (n===1) return gen ? w[5] : w[0];
+  if (n===2) return gen ? w[2] : w[1];
+  const r = n % 100;
+  return nfmt(n)+' '+(r>=3 && r<=10 ? w[3] : r>=11 ? w[4] : w[5]);
+}
+function spanTxt(a, b, gen){
+  const ymd = iso => { if (S.mode!=='hijri') return iso.split('-').map(Number); const h = hOf(iso); return [h.hy, h.hm, h.hd]; };
+  const p = ymd(a), q = ymd(b);
+  let mo = (q[0]-p[0])*12 + q[1]-p[1], dd = q[2]-p[2];
+  if (dd < 0){ mo--; const last = ymd(isoAdd(b, -q[2]))[2]; dd = q[2] + Math.max(0, last-p[2]); } // last = length of the month before b
+  const parts = mo > 0 ? [[Math.floor(mo/12),'y'],[mo%12,'m'],[dd,'d']] : (n => [[Math.floor(n/7),'w'],[n%7,'d']])(diffDays(a, b));
+  return parts.filter(x => x[0]).slice(0,2).map(x => unitTxt(x[0], x[1], gen)).join(S.lang==='en' ? ' and ' : ' و');
+}
+const countdownLong = n => (S.lang==='en' ? 'in ' : 'بعد ')+spanTxt(TODAY, isoAdd(TODAY,n), true);
+// the duration that ends an item's subtitle: short, and in words (shown on hover / tap)
+const durOf = (a, end) => ({ dur:durTxt(diffDays(a,end)+1), durL:spanTxt(a, isoAdd(end,1)) });
 function ensureDays(a, b){
   const y0 = Math.max(MINY(), yearOfIso(a)), y1 = Math.min(MAXY(), yearOfIso(b));
   for (let y=y0; y<=y1; y++) getYear(y);
@@ -2061,10 +2112,11 @@ function collect(a, b, opt){
       let s = a; while (true){ const p = DD[isoAdd(s,-1)]; if (!p || !p.tags.includes(tg)) break; s = p.iso; }
       const sd = DD[s], ev = sd && (sd.events||[]).find(e => e.key===key);
       const end = rangeEnd(a, tags);
+      const du = durOf(opt.upcoming ? a : s, end);
       const sub = opt.upcoming
-        ? t('ongoing')+' — '+t('until')+' '+shortDate(DD[end])+' · '+t('left')+' '+durTxt(diffDays(a,end)+1)
-        : t('fromD')+' '+shortDate(sd)+' '+t('until')+' '+shortDate(DD[end])+' · '+durTxt(diffDays(s,end)+1);
-      items.push({ iso:a, cat:'hol', title: ev ? evName(ev) : t(tg), sub, ongoing:true });
+        ? t('ongoing')+' — '+t('until')+' '+shortDate(DD[end])+' · '+t('left')+' '+du.dur
+        : t('fromD')+' '+shortDate(sd)+' '+t('until')+' '+shortDate(DD[end])+' · '+du.dur;
+      items.push({ iso:a, cat:'hol', title: ev ? evName(ev) : t(tg), sub, ...du, ongoing:true });
     });
   }
   for (let iso=a; iso<=b; iso=isoAdd(iso,1)){
@@ -2072,12 +2124,12 @@ function collect(a, b, opt){
     if (d) (d.events||[]).forEach(e => {
       if (UP_SKIP[e.key]) return;
       const cat = UP_CAT[e.key] || 'occ';
-      let sub = '';
+      let sub = '', du = null;
       if (e.key==='eidHolidayStart' || e.key==='schoolHolidayStart'){
         const end = rangeEnd(iso, e.key==='eidHolidayStart' ? ['eid'] : ['school','eid']);
-        sub = t('until')+' '+shortDate(DD[end])+' · '+durTxt(diffDays(iso,end)+1);
+        du = durOf(iso, end); sub = t('until')+' '+shortDate(DD[end])+' · '+du.dur;
       }
-      items.push({ iso, cat, title: evName(e), sub });
+      items.push({ iso, cat, title: evName(e), sub, ...du });
     });
     if (NOTES[iso]) items.push({ iso, cat:'note', title: NOTES[iso], sub:'', color: NCOL[iso] });
   }
@@ -2093,8 +2145,8 @@ function custItem(c, a, b, upcoming){
   ensureDays(c.start, end);
   const sd = x => shortDate(DAYIDX[x]) || fullDate(x);
   const rng = t('fromD')+' '+sd(c.start)+' '+t('until')+' '+sd(end)+' · '+durTxt(c.days);
-  if (c.start >= a) return { iso:c.start, cat:'cust', title:c.name, sub: c.days > 1 ? rng : durTxt(1), color:c.color };
-  return { iso:a, cat:'cust', title:c.name, ongoing:true, color:c.color,
+  if (c.start >= a) return { iso:c.start, cat:'cust', title:c.name, sub: c.days > 1 ? rng : durTxt(1), ...durOf(c.start, end), color:c.color };
+  return { iso:a, cat:'cust', title:c.name, ongoing:true, color:c.color, ...durOf(upcoming ? a : c.start, end),
     sub: upcoming ? t('ongoing')+' — '+t('until')+' '+sd(end)+' · '+t('left')+' '+durTxt(diffDays(a,end)+1) : rng };
 }
 const fltOk = it => UPC_FILTER==='all' || it.cat===UPC_FILTER || (UPC_FILTER==='note' && it.cat==='cust');
@@ -2115,10 +2167,12 @@ function itemHTML(it, DD, agenda){
   const main = d ? (S.mode==='hijri' ? hijriStr(d) : gregStr(d)) : it.iso;
   const sec = d ? (S.mode==='hijri' ? gregStr(d) : hijriStr(d)) : '';
   const cd = it.ongoing && !agenda ? t('now') : (n >= 0 ? countdown(n) : '');
+  const swap = (short, long) => long && long !== short ? '<span class="ds">'+esc(short)+'</span><span class="dw">'+esc(long)+'</span>' : esc(short);
+  const cdL = !(it.ongoing && !agenda) && n > 6 ? countdownLong(n) : '';
   return '<li><button class="upi'+(it.ongoing?' on':'')+'" data-go="'+it.iso+'"><i style="background:'+(it.color || UP_COLOR[it.cat])+'"'+(it.color?' class="ring"':'')+'></i><span class="tx"><b>'+esc(it.title)+'</b>'
-    + (it.sub?'<span class="sb2">'+esc(it.sub)+'</span>':'')
+    + (it.sub?'<span class="sb2">'+(it.durL ? esc(it.sub.slice(0, -it.dur.length))+swap(it.dur, it.durL) : esc(it.sub))+'</span>':'')
     + '<span class="dl">'+(d?esc(wdName(d.weekday))+' ':'')+esc(main)+(sec?' · <span>'+esc(sec)+'</span>':'')+'</span></span>'
-    + '<span class="cd'+(n>=0&&n<=7?' soon':'')+'">'+esc(cd)+'</span></button></li>';
+    + '<span class="cd'+(n>=0&&n<=7?' soon':'')+'">'+swap(cd, cdL)+'</span></button></li>';
 }
 function renderUpcoming(){
   const { items, DD } = collectUpcoming();
@@ -2224,10 +2278,10 @@ function openDay(iso, anchor, open, msg){
     + '<h3 id="popTitle">'+esc(wdName(d.weekday))+' '+esc(main)+'</h3><div class="g2">'+esc(sec)+'</div>';
   if (tags.length) h += '<div class="tags">'+tags.map(tg=>'<span class="tag '+(tg==='today'?'':'b-'+tg)+'">'+esc(tagLabel(tg))+'</span>').join('')+'</div>';
   const cs = custsOn(iso);
-  if (evs.length || cs.length) h += '<ul class="evl">'+evs.map(e=>'<li>'+esc(evName(e))+'</li>').join('')
+  if (evs.length || cs.length) h += '<ul class="evl">'+evs.map(e=>'<li>'+(e.key!=='salary'?'<span class="dot" aria-hidden="true"></span>':'')+esc(evName(e))+'</li>').join('')
     + cs.map(c => '<li><span class="sq" style="background:'+c.color+'"></span><bdi>'+esc(c.name)+'</bdi> <small style="color:var(--muted)">· '+esc(t('fromD')+' '+fullDate(c.start)+' '+t('until')+' '+fullDate(custEnd(c)))+'</small></li>').join('')+'</ul>';
   if (d.season) h += '<div class="tags"><span class="tag"><span class="sq s-'+d.season+'"></span>'+esc(t(d.season))+(d.seasonStart?' — '+t('seasonStart'):'')+'</span></div>';
-  if (note) h += '<div class="notev" aria-label="'+esc(t('note'))+'"'+(NCOL[iso]?' style="border-inline-start:6px solid '+NCOL[iso]+'"':'')+'>'+esc(note)+'</div>';
+  if (note) h += '<div class="notev" aria-label="'+esc(t('note'))+'"'+(NCOL[iso]?' style="border-inline-start:6px solid '+NCOL[iso]+'"':'')+'>'+(NCOL[iso]?'':'<span class="dot n" aria-hidden="true"></span>')+esc(note)+'</div>';
   NOTE_COL = NCOL[iso] || '';
   h += remListHTML(iso);
   if (msg) h += '<p class="muted" role="status">✓ '+esc(msg)+'</p>';
@@ -2619,6 +2673,8 @@ function applyTheme(){
 }
 function persist(){ saveJSON(LS_SET, S); }
 function render(keepCard){
+  syncSeasonStrip();
+  document.documentElement.classList.toggle('widespans', S.mode!=='hijri' || (S.lang==='ar' && S.gNames==='arLevant')); // longer counterpart names
   applyTheme();
   clearCache(); buildCustIdx();
   try { getYear(curYear()); } catch(e){ console.error(e); document.getElementById('desk').innerHTML = document.getElementById('mob').innerHTML = '<div class="err">'+esc(t('engineErr'))+'<br><small>'+esc(e.message)+'</small></div>'; return; }
@@ -2658,11 +2714,12 @@ function goToDate(iso){
 const goToday = () => goToDate(TODAY);
 
 
-/* ========================= PRINT PREVIEW (one A4-landscape sheet, always light) ========================= */
+/* ========================= PRINT PREVIEW (one A4-landscape sheet; opens light, dark on request) ========================= */
 const MM = 96/25.4, PV_W = 297*MM, PV_H = 210*MM, PR_W = 285*MM, PR_H = 197*MM;
 const pvEl = document.createElement('div'); pvEl.id = 'pvw'; pvEl.setAttribute('role','dialog'); pvEl.setAttribute('aria-modal','true');
 document.body.appendChild(pvEl);
 const PV = { on:false, open:false, auto:false, theme:null, metas:null, last:null, gotBefore:false, sy:0 };
+const pvPageCss = document.createElement('style'); document.head.appendChild(pvPageCss);
 function printSheetHTML(){
   const y = curYear();
   let h = '<div class="sheetpaper"><div class="stickytop"><header class="dhead"><div class="titlebox"><div class="ttl"><span class="main js-tmain">'+titleHTML()+'</span><span class="sub">'+esc(subLabel())+'</span></div></div></header>';
@@ -2674,7 +2731,7 @@ function printSheetHTML(){
 }
 function pvBuild(){
   pvEl.setAttribute('aria-label', t('pvTitle'));
-  pvEl.innerHTML = '<div class="pvbar"><button class="btn" data-pv="print">'+ICON.print+' '+esc(t('pvPrint'))+'</button><button class="btn ghost" data-pv="close">'+esc(t('close'))+'</button><div class="pvmsg" role="alert"></div></div>'
+  pvEl.innerHTML = '<div class="pvbar"><button class="btn" data-pv="print">'+ICON.print+' '+esc(t('pvPrint'))+'</button><button class="btn ghost" data-pv="theme">'+themeIcon()+' '+esc(t(isDark() ? 'pvLight' : 'pvDark'))+'</button><button class="btn ghost" data-pv="close">'+esc(t('close'))+'</button><div class="pvmsg" role="alert"></div></div>'
     + '<div class="pvstage"><div class="pvpw"><div class="pvpage"><div class="pvfit"><div id="psheet" aria-hidden="true">'+printSheetHTML()+'</div></div></div></div></div>';
   pvEl.querySelectorAll('#psheet [tabindex],#psheet button').forEach(b => b.setAttribute('tabindex','-1'));
 }
@@ -2693,13 +2750,22 @@ function pvFit(){
     pg.style.transform = 'scale('+z+')'; pw.style.width = (PV_W*z)+'px'; pw.style.height = (PV_H*z)+'px';
   }
 }
+function pvSetDark(dark){
+  const de = document.documentElement;
+  de.setAttribute('data-theme', dark ? 'dark' : 'light'); de.classList.toggle('pvdark', dark);
+  pvPageCss.textContent = dark ? '@page{size:A4 landscape;margin:0}' : '';
+}
+function pvToggleTheme(){ // this preview only: the app theme and saved settings stay as they are
+  pvSetDark(!isDark()); pvBuild(); pvFit();
+  pvEl.querySelector('[data-pv="theme"]').focus({preventScroll:true});
+}
 function pvStart(){
   if (PV.on) return;
   PV.on = true;
   const de = document.documentElement;
   PV.theme = de.getAttribute('data-theme'); PV.sy = window.scrollY;
   PV.metas = [...document.querySelectorAll('meta[name="theme-color"]')].map(m => [m, m.getAttribute('content'), m.getAttribute('media')]);
-  de.setAttribute('data-theme','light');
+  pvSetDark(false);
   pvBuild(); de.classList.add('printing'); pvFit();
 }
 function pvStop(){
@@ -2707,7 +2773,7 @@ function pvStop(){
   PV.on = PV.open = PV.auto = false;
   const de = document.documentElement;
   de.classList.remove('printing','pvopen');
-  pvEl.innerHTML = '';
+  pvEl.innerHTML = ''; pvSetDark(false);
   if (PV.theme) de.setAttribute('data-theme', PV.theme);
   if (Math.abs(window.scrollY - PV.sy) > 1) window.scrollTo(0, PV.sy);
   (PV.metas||[]).forEach(([m, c, md]) => { if (c==null) m.removeAttribute('content'); else m.setAttribute('content', c); if (md==null) m.removeAttribute('media'); else m.setAttribute('media', md); });
@@ -2737,7 +2803,7 @@ function pvPrint(){
 }
 pvEl.addEventListener('click', e => {
   const b = e.target.closest('[data-pv]');
-  if (b){ e.stopPropagation(); if (b.dataset.pv==='print') pvPrint(); else closePrintPreview(); return; }
+  if (b){ e.stopPropagation(); if (b.dataset.pv==='print') pvPrint(); else if (b.dataset.pv==='theme') pvToggleTheme(); else closePrintPreview(); return; }
   if (e.target === pvEl || e.target.classList.contains('pvstage')){ e.stopPropagation(); closePrintPreview(); return; }
   e.stopPropagation();
 });
@@ -2838,6 +2904,10 @@ document.addEventListener('click', e => {
   if (ags){ AG_SCOPE = ags.dataset.ags; renderAgenda(); const b = upc.querySelector('[data-ags="'+AG_SCOPE+'"]'); b && b.focus(); return; }
   if (upf){ UPC_FILTER = upf.dataset.upf; renderPanel(); const b = upc.querySelector('[data-upf="'+UPC_FILTER+'"]'); b && b.focus(); return; }
   const go = e.target.closest('[data-go]');
+  // touch has no hover: the first tap on a period (or on the countdown) spells it out, the next one goes to the day
+  if (go && !go.classList.contains('open') && matchMedia('(hover:none)').matches && (go.querySelector('.sb2 .dw') || e.target.closest('.cd .ds'))){
+    upc.querySelectorAll('.upi.open').forEach(x => x.classList.remove('open')); go.classList.add('open'); return;
+  }
   if (go){ const iso = go.dataset.go; upc.classList.remove('on'); scrim.classList.remove('on'); return goToDate(iso); }
   const chip = e.target.closest('[data-card]');
   if (chip) return mobGoToMonth(curYear(), +chip.dataset.card, true);
