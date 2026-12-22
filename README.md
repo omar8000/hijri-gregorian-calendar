@@ -54,12 +54,27 @@ Just open `index.html` in a modern browser.
 | `data.js` | البيانات المنسقة: التقويم الدراسي، الإجازات، المصادر |
 | `build.py` | يدمج `engine.js` و`data.js` داخل `ui.html` ← `index.html` |
 | `tests/engine.test.js` | اختبارات المحرك (`node tests/engine.test.js`) |
+| `live-data.json` | ما تغيّر عن `data.js`، ويحدّثه GitHub تلقائيًا ويقرؤه التقويم عند فتحه |
+| `scripts/`, `.github/workflows/update-data.yml` | سحب التواريخ يوميًا من المصادر وفتح طلب دمج بالتغييرات |
+| `tests/update-data.test.js` | اختبارات السحب (`node tests/update-data.test.js`) |
 | `CONTRACT.md` | توصيف واجهة المحرك البرمجية |
 
 ```bash
 node tests/engine.test.js   # 110 tests
 python3 build.py            # rebuild index.html
 ```
+
+## تحديث البيانات تلقائيًا | Automatic data updates
+
+كل يوم الساعة ٦:١٧ صباحًا بتوقيت الرياض يقرأ GitHub Actions المصادر ويقارنها بالتقويم:
+
+- **تغيّر تاريخ:** يفتح طلب دمج (Pull Request)، وبعد دمجه يظهر في الموقع بدون إعادة بناء `index.html`.
+- **تاريخ ناقص أو إعلان إجازة من وزارة الموارد البشرية:** يفتح Issue للمراجعة، ولا يغيّر شيئًا.
+- **تعذّرت قراءة مصدر:** تبقى البيانات السابقة، وتظهر المهمة كفاشلة فيرسل GitHub بريدًا.
+
+المصادر: وزارة التعليم (بداية الإجازات)، صحيفة عاجل (نهاية الإجازات والرواتب)، AlAdhan (بدايات الشهور المعلنة)، وزارة الموارد البشرية (إعلانات الإجازات).
+
+للتشغيل اليدوي: `node scripts/update-data.js`. لفتح طلبات الدمج تلقائيًا فعّل *Settings › Actions › General › Allow GitHub Actions to create and approve pull requests*. يوقف GitHub المهام المجدولة إذا مرّ ٦٠ يومًا بدون نشاط في المستودع، ويمكن إعادة تشغيلها من صفحة Actions.
 
 ## شكر وتقدير | Credits
 

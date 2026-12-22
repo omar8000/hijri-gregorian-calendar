@@ -380,7 +380,8 @@
    */
   function salaryFor(y, m, opts, data, holidays) {
     var key = y + '-' + pad(m);
-    if (data.salaryOverrides && data.salaryOverrides[key]) return dnFromIso(data.salaryOverrides[key]);
+    var ov = data.salaryOverrides && data.salaryOverrides[key];
+    if (ov) return dnFromIso(ov.date || ov); // data.js stores {date, note, source}
     var weekend = opts.weekend;
     var dn = dnFromYMD(y, m, Math.min(opts.salaryDay, gDaysInMonth(y, m)));
     for (var i = 0; i < holidays.length; i++) {

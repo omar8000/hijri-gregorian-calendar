@@ -861,7 +861,9 @@ const styP = () => S.mode==='hijri' ? S.numH : S.numG;
 const stySec = () => S.mode==='hijri' ? S.numG : S.numH;
 
 const TODAY = E.today();
-const hOf = iso => E.hijriOf(iso, { monthOffsets:S.monthOffsets });
+let LIVE_OFFS = {}; // announced month starts from live-data.json; the user's own adjustment wins
+const offs = () => Object.assign({}, LIVE_OFFS, S.monthOffsets);
+const hOf = iso => E.hijriOf(iso, { monthOffsets:offs() });
 let yearH = hOf(TODAY).hy, yearG = +TODAY.slice(0,4);
 
 /* ========================= HASH ========================= */
@@ -880,7 +882,7 @@ readHash();
 let DAYIDX = {};
 const CACHE = {};
 const MINY = () => S.mode==='hijri' ? 1350 : 1932, MAXY = () => S.mode==='hijri' ? 1500 : 2077;
-function engineOpts(mode){ const o = { mode, monthOffsets:S.monthOffsets, salaryDay:+S.salaryDay||27, weekend:[5,6] }; if (DATA) o.data = DATA; return o; }
+function engineOpts(mode){ const o = { mode, monthOffsets:offs(), salaryDay:+S.salaryDay||27, weekend:[5,6] }; if (DATA) o.data = DATA; return o; }
 function getYear(y, mode){
   mode = mode || S.mode;
   const k = mode+':'+y;
@@ -1720,9 +1722,9 @@ function renderSettings(){
   // month adjustment — effective starts read back from the engine (offsets may be clamped)
   let rows = '';
   for (let m=1;m<=12;m++){
-    const k = adjYear+'-'+m, v = +S.monthOffsets[k] || 0;
+    const k = adjYear+'-'+m, v = +offs()[k] || 0;
     let eff = null, base = null;
-    try { eff = E.hijriMonth(adjYear, m, { monthOffsets:S.monthOffsets }); base = E.hijriMonth(adjYear, m, {}); } catch(e){}
+    try { eff = E.hijriMonth(adjYear, m, { monthOffsets:offs() }); base = E.hijriMonth(adjYear, m, {}); } catch(e){}
     const wd = eff ? new Date(eff.start+'T12:00:00Z').getUTCDay() : 0;
     const chg = eff && base && eff.start !== base.start;
     rows += '<div class="nm">'+esc(hName(m))+' ('+fH(m)+')'
@@ -2062,8 +2064,8 @@ document.addEventListener('click', e => {
   }
   const adj = e.target.closest('[data-adj]');
   if (adj){
-    const k = adj.dataset.adj, v = Math.max(-2, Math.min(2, (+S.monthOffsets[k]||0) + (+adj.dataset.d)));
-    if (v) S.monthOffsets[k] = v; else delete S.monthOffsets[k];
+    const k = adj.dataset.adj, v = Math.max(-2, Math.min(2, (+offs()[k]||0) + (+adj.dataset.d)));
+    if (v !== (+LIVE_OFFS[k]||0)) S.monthOffsets[k] = v; else delete S.monthOffsets[k];
     persist(); render(true); return refreshSettings(selOf(adj));
   }
   const lg = e.target.closest('[data-lg]');
@@ -2164,6 +2166,19 @@ document.addEventListener('mouseup', () => { if (!DRAG) return; if (!DRAG.moved 
 
 render(false);
 checkReminders();
+
+/* ========================= LIVE DATA =========================
+   live-data.json is refreshed by a daily GitHub job (scripts/update-data.js). It only carries what differs from
+   the built-in data.js, so the calendar still works from the built-in copy when it can't be loaded. */
+function applyLive(L){
+  if (!DATA || !L || typeof L !== 'object') return;
+  if (L.schoolCalendars) DATA.schoolCalendars = Object.assign({}, DATA.schoolCalendars, L.schoolCalendars);
+  if (L.salaryOverrides) DATA.salaryOverrides = Object.assign({}, DATA.salary && DATA.salary.overrides, L.salaryOverrides);
+  LIVE_OFFS = L.monthOffsets || {};
+  if (L.updated > (DATA.updated||'')) DATA.updated = L.updated;
+  render(true);
+}
+if (location.protocol !== 'file:') fetch('live-data.json', { cache:'no-cache' }).then(r => r.ok ? r.json() : null).then(applyLive).catch(()=>{});
 setInterval(checkReminders, 30000);
 (function(){
   let st = null, seen = false;
