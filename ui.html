@@ -23,6 +23,7 @@
   --red:#e30000; --blue:#0018e8;
   --weekend:#ffff99; --school:#fcd9bf; --eid:#dbe7f3; --salary:#808080; --national:#0f8b8d; --founding:#8b2e2e; --flag:#3a9b3a;
   --summer:#ff0000; --autumn:#f5c400; --winter:#0010e0; --spring:#0a8a0a;
+  --td-bg:#000; --td-ink:#fff; /* today: black, white in dark mode */
   --today:#ff3b30; --accent:#2f5fc4; --accent-ink:#fff;
   --shadow:0 10px 40px rgba(20,30,60,.18);
   --font:'Tajawal','Segoe UI',Tahoma,Arial,sans-serif;
@@ -35,6 +36,7 @@ html[data-theme="dark"]{
   --red:#ff6b6b; --blue:#8fb0ff;
   --weekend:#4a4a1c; --school:#5a3b26; --eid:#25384f; --salary:#6b6b6b;
   --winter:#4a6cff; --spring:#2fbf4f;
+  --td-bg:#fff; --td-ink:#000;
   --accent:#6d93ff; --accent-ink:#0b1020;
   --shadow:0 10px 40px rgba(0,0,0,.5);
   color-scheme:dark;
@@ -112,7 +114,7 @@ html[data-theme="dark"] .tchk{background:rgba(255,255,255,.08);border-color:rgba
 .tbtn .bdg{min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-size:11px;display:inline-grid;place-items:center;padding:0 5px}
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes spinb{to{--ang:360deg}}
-.cell.today::after,.md.today::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:3px;pointer-events:none;z-index:3;
+.cell.pick::after,.md.pick::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:3px;pointer-events:none;z-index:3;
   background:conic-gradient(from var(--ang),var(--today),#ffb300,var(--accent),#ffb300,var(--today));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:spinb 2.4s linear infinite}
 .cell .rm{position:absolute;bottom:6px;inset-inline-start:2px;width:10px;height:10px;color:#e07b00;z-index:1}
@@ -129,8 +131,10 @@ html[data-theme="dark"] .tchk{background:rgba(255,255,255,.08);border-color:rgba
 .cell .sb{border:0;background:transparent}
 .cell:hover{filter:brightness(.94)} html[data-theme="dark"] .cell:hover{filter:brightness(1.25)}
 .cell:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;z-index:3}
-.cell.today{z-index:5}
-@media screen{ .cell.today::after{bottom:var(--sea,4px)} }
+.cell.pick{z-index:5} .cell.pick:focus-visible,.md.pick:focus-visible{outline:none} /* the moving frame marks the day the user picked */
+.cell.today .pr,.cell.today .sc,.cell.today .nt,.md.today{background:var(--td-bg)!important;color:var(--td-ink)!important}
+.md.today .a,.md.today .b{color:var(--td-ink)!important}
+@media screen{ .cell.pick::after{bottom:var(--sea,4px)} }
 /* event / note dots sit in the notes strip under the dates: centred, or after the note's text */
 .cell>.pr{grid-area:1/1} .cell>.sc{grid-area:2/1} .cell>.nt{grid-area:3/1} .cell>.sb{grid-area:4/1}
 .cell .dt{grid-area:3/1;place-self:center;display:flex;gap:2px;pointer-events:none}
@@ -502,7 +506,7 @@ html.lay-year #desk{display:block} html.lay-year #mob{display:none}
   .ygrid{grid-template-columns:29mm repeat(var(--cols),minmax(0,1fr))}
   .wdh{height:10mm} .wdh span{font-size:6.5pt}
   .cell{height:12.4mm}
-  .cell.today::after{animation:none} .rowsep::after{display:none} .mlabel{background:none!important;box-shadow:none!important} .ycol.cur{box-shadow:none!important} .toasts,.modal,.lgcredit,.tchk,.cell .rm{display:none!important}
+  .cell.pick::after{display:none} .rowsep::after{display:none} .mlabel{background:none!important;box-shadow:none!important} .ycol.cur{box-shadow:none!important} .toasts,.modal,.lgcredit,.tchk,.cell .rm{display:none!important}
   .cell .pr{font-size:10.5pt} .cell .pr.arab{font-size:11pt}
   .cell .sc{font-size:6pt} .cell .sc.arab{font-size:6.5pt}
   .cell .nt{font-size:4.5pt}
@@ -510,7 +514,7 @@ html.lay-year #desk{display:block} html.lay-year #mob{display:none}
   .legend{padding:1.5mm;font-size:6pt;gap:1mm 3.5mm} .legend i{width:8mm;height:3mm}
   .dfoot{margin:1mm 0 0;font-size:6pt}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important} .cell.today::after,.md.today::after{animation-duration:9s}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important} .cell.pick::after,.md.pick::after{animation-duration:9s}}
 
 .rothint{position:fixed;inset:auto 0 calc(env(safe-area-inset-bottom) + 18px) 0;margin:auto;z-index:92;width:min(320px,calc(100vw - 32px));background:rgba(20,28,48,.94);color:#fff;border-radius:22px;padding:18px 16px 14px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35);display:none;font-weight:700}
 .rothint.on{display:block;animation:rhIn .35s ease-out}
@@ -639,7 +643,7 @@ html.pvopen #pvw{left:0;right:0;top:0;bottom:0;visibility:visible;pointer-events
 #psheet .cell .sc{display:flex;font-size:10px} #psheet .cell .sc.arab{font-size:11px}
 #psheet .cell .nt{display:flex;font-size:7px;margin-inline-end:0!important}
 #psheet .cell .ev,#psheet .cell .nd,#psheet .cell .rm,#psheet .lgedit,#psheet .noprint,#psheet .lgi.off{display:none!important}
-#psheet .cell.today::after{animation:none!important;background:none!important;-webkit-mask:none!important;mask:none!important;padding:0!important;border:3px solid var(--today);border-radius:0}
+#psheet .cell.pick::after{display:none}
 #psheet .rowsep::after{display:none} #psheet .mlabel{background:none!important;box-shadow:none!important}
 #psheet .ycol.cur{box-shadow:none!important;background:linear-gradient(to bottom,var(--hdr3),var(--paper))!important}
 #psheet .ycol.cur .ybtn b{color:var(--ink)}
@@ -651,7 +655,7 @@ html.pvopen #pvw{left:0;right:0;top:0;bottom:0;visibility:visible;pointer-events
 #psheet .flink{color:#2f5fc4}
 @media print{
   html,body{height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important}
-  html[data-theme]:not(.pvdark){--bg:#fff;--paper:#ffffff;--ink:#111;--muted:#5b6474;--line:#1b1b1b;--grid:#9aa3ad;--soft:#e5e9f0;--cellbg:#f4f6fa;
+  html[data-theme]:not(.pvdark){--td-bg:#000;--td-ink:#fff;--bg:#fff;--paper:#ffffff;--ink:#111;--muted:#5b6474;--line:#1b1b1b;--grid:#9aa3ad;--soft:#e5e9f0;--cellbg:#f4f6fa;
     --hdr1:#7c9fe0;--hdr2:#a9c1ec;--hdr3:#e9eff9;--red:#e30000;--blue:#0018e8;
     --weekend:#ffff99;--school:#fcd9bf;--eid:#dbe7f3;--salary:#808080;--winter:#0010e0;--spring:#0a8a0a;--accent:#2f5fc4;--accent-ink:#fff;color-scheme:light}
   html[data-theme="dark"]:not(.pvdark) .ttl .sub{color:#e30000}
@@ -917,6 +921,12 @@ function visibleEvents(d){
   return (d.events||[]).filter(e => layerOn(e.key) && !(e.key==='salary' && !S.layers.salary));
 }
 const isToday = d => d.iso===TODAY;
+let PICK = null; // the day the user last picked (tap, agenda, upcoming); not saved
+function pickDay(iso){
+  PICK = iso;
+  document.querySelectorAll('#desk .pick,#mob .pick').forEach(el => el.classList.remove('pick'));
+  document.querySelectorAll('#desk .cell[data-iso="'+iso+'"],#mob .md[data-iso="'+iso+'"]').forEach(el => el.classList.add('pick'));
+}
 const mkey = (y, mi) => y*12 + mi;
 function todayMonthKey(){ if (S.mode==='hijri'){ const h = hOf(TODAY); return mkey(h.hy, h.hm-1); } return mkey(+TODAY.slice(0,4), +TODAY.slice(5,7)-1); }
 let SEL = new Set(), SEL_ANCHOR = null;
@@ -1021,7 +1031,7 @@ function yearBlockHTML(y){
       const ss = seasonOn(d) ? ' s-'+d.season : '';
       const tip = dayAria(d) + (evs.length ? ' • '+evs.map(evName).join('، ') : '') + (cs.length ? ' • '+cs.map(c=>c.name).join('، ') : '') + (note ? ' • '+note : '') + (rms.length ? ' • '+t('remOn')+': '+rms.map(r=>r.text).join('، ') : '');
       const dots = (evs.some(e=>e.key!=='salary')?'<i class="ev"></i>':'') + (note && !NCOL[d.iso]?'<i class="nd"></i>':'');
-      h += '<button class="cell'+(isToday(d)?' today':'')+'" style="grid-row:'+row+';grid-column:'+(off+i+3)+'" data-iso="'+d.iso+'" aria-label="'+esc(tip)+'" title="'+esc(tip)+'"'+(isToday(d)?' aria-current="date"':'')+'>'
+      h += '<button class="cell'+(isToday(d)?' today':'')+(d.iso===PICK?' pick':'')+'" style="grid-row:'+row+';grid-column:'+(off+i+3)+'" data-iso="'+d.iso+'" aria-label="'+esc(tip)+'" title="'+esc(tip)+'"'+(isToday(d)?' aria-current="date"':'')+'>'
          + '<div class="pr '+styP()+' '+bg+'"'+ps+'>'+fP(d.d)+'</div>'
          + '<div class="sc '+stySec()+' p'+d.secParity+' '+bg+'"'+ps+'>'+fSec(d.sd)+'</div>'
          + '<div class="nt'+(note && dots ? ' hasdt'+(dots.split('<i').length>2 ? ' d2' : '') : '')+'">'+(note?esc(note):'')+'</div>'
@@ -1113,7 +1123,7 @@ function cardHTML(M, y, mi){
     const dots = (evs.some(e=>e.key!=='salary')?'<i></i>':'')+(note && !NCOL[d.iso]?'<i class="n"></i>':'');
     const sdot = seasonOn(d) && d.seasonStart ? '<span class="sbar s-'+d.season+'"></span>' : '';
     const light = dp.strong;
-    h += '<button class="md '+bg+(isToday(d)?' today':'')+'"'+dp.st+' data-iso="'+d.iso+'"'+(isToday(d)?' aria-current="date"':'')+' aria-label="'+esc(dayAria(d)+(evs.length?' • '+evs.map(evName).join('، '):'')+(cs.length?' • '+cs.map(c=>c.name).join('، '):'')+(note?' • '+note:'')+(rms.length?' • '+t('remOn'):''))+'">'
+    h += '<button class="md '+bg+(isToday(d)?' today':'')+(d.iso===PICK?' pick':'')+'"'+dp.st+' data-iso="'+d.iso+'"'+(isToday(d)?' aria-current="date"':'')+' aria-label="'+esc(dayAria(d)+(evs.length?' • '+evs.map(evName).join('، '):'')+(cs.length?' • '+cs.map(c=>c.name).join('، '):'')+(note?' • '+note:'')+(rms.length?' • '+t('remOn'):''))+'">'
       + '<span class="a '+styP()+'">'+fP(d.d)+'</span><span class="b '+stySec()+(light?'':' p'+d.secParity)+'">'+fSec(d.sd)+'</span>'
       + sdot + (rms.length?BELL_M():'') + (dots?'<span class="dots">'+dots+'</span>':'') + '</button>';
   });
@@ -1431,6 +1441,7 @@ function placePop(anchor){
 }
 function openDay(iso, anchor, open, msg){
   const d = DAYIDX[iso]; if (!d) return;
+  pickDay(iso);
   lastFocus = anchor || document.activeElement; popAnchor = anchor;
   const tags = (isToday(d)?['today']:[]).concat(visibleTags(d));
   const main = S.mode==='hijri' ? hijriStr(d) : gregStr(d), sec = S.mode==='hijri' ? gregStr(d) : hijriStr(d);
@@ -1860,7 +1871,7 @@ function switchMode(mode){
   S.mode = mode; SEL.clear(); SEL_ANCHOR = null; persist(); render(false);
 }
 function goToDate(iso){
-  focusIso = iso;
+  focusIso = iso; pickDay(iso);
   const y = yearOfIso(iso);
   if (yearLay()){
     if (S.oneYear){ if (y !== curYear()){ setCurYear(y); renderDesk(false); updateTitles(); } }
